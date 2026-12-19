@@ -48,6 +48,12 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .practice{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:16px;padding:12px 0;border-top:1px solid #38585e}.practice input:disabled{opacity:.55}.practice [id^=bonus]{color:#f6d49a;font-size:14px}
 @media(max-width:600px){.practice{grid-template-columns:72px minmax(0,1fr);gap:12px}}
 .stance{display:flex;gap:6px;margin-top:10px}.stance button{flex:1;padding:7px 2px;color:#a1b8bb}.stance [aria-pressed=true]{background:#285858;color:#deffef;border-color:#70cab8}.stance button:last-child[aria-pressed=true]{background:#674136;color:#ffe8b8;border-color:#e0a566}
+#picker{position:fixed;margin:0;inset:auto;width:min(350px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);padding:18px;color:#e1f5f3;border:1px solid #699d97;border-radius:12px;background:linear-gradient(150deg,#1b4249,#091e28 76%);box-shadow:0 16px 48px #0009;overscroll-behavior:contain}
+#picker::backdrop{background:#04151d75}#picker h3{margin:0;color:#f4d294}#picker form>.row{justify-content:space-between}#picker form>label{display:block;margin:14px 0}
+#pickStats{border-block:1px solid #53777880;padding:10px 0;margin-bottom:16px}#pickStats p{margin:6px 0;font-size:14px}.gearMeta{color:#9ddbcf;letter-spacing:1px}
+.roll{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 36px;align-items:center;gap:6px;margin:8px 0}.roll>*{margin:0}.roll button:disabled{opacity:.35}
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}.kit button{display:grid;grid-template-columns:4em 1fr auto;text-align:left;gap:6px;align-items:center;overflow-wrap:anywhere}.kit button span:last-child{color:#99d7ca}
+@media(max-width:700px){#picker{inset:auto 0 0!important;width:100%;max-height:85dvh;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}#picker input,#picker select{font-size:16px}}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -57,7 +63,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 <g fill="#103637" transform="translate(596 70)"><path d="M0 -21L2 0Q24 16 32 10Q29 18 15 18V28Q29 35 38 30Q32 39 19 40V50Q33 57 43 52Q38 61 23 63V96H-23V63Q-38 61 -43 52Q-33 57 -19 50V40Q-32 39 -38 30Q-29 35 -15 28V18Q-29 18 -32 10Q-24 16 -2 0Z"/><path stroke="#deb979" stroke-width="4" d="M-9 21v6M0 21v6M9 21v6M-11 43v6M0 43v6M11 43v6M-15 66v10M-5 66v10M5 66v10M15 66v10"/></g>
 <path fill="none" stroke="#173e3c" stroke-width="2" d="M376 70q10 0 14 6q4-7 13-8M409 53q6 0 9 4q3-5 10-6M441 73q6 0 9 4q3-5 10-6"/><path fill="url(#mist)" d="M0 0H480V240H0Z"/></svg><div class="head"><h1><span class="seal">潮</span> 聽潮閣</h1><small>逆水寒手遊　／　台服 3.1.1　·　養成與傷害試算</small></div></header>
 <nav id="nav"></nav><main><div class="row"><small id="toast">本機自動儲存</small><div class="tools"><button id="backup">匯出配置</button><button id="restore">匯入配置</button><input type="file" hidden id="file" accept=".json"></div></div><div id="page"></div>
-<footer>聽潮閣　／　非官方試算 · 結果供配裝比較，請以遊戲實測為準。資料只存於目前的瀏覽器。</footer></main>
+<footer>聽潮閣　／　非官方試算 · 結果供配裝比較，請以遊戲實測為準。資料只存於目前的瀏覽器。</footer></main><dialog id="picker" aria-labelledby="pickTitle"></dialog>
 <script>
 const book={
 碎夢:'荊軻現匕 月輪 百裂千擊 流星追月 剎那 斬滅 無盡·閃 無盡·絕 無盡·滅 無盡·寂滅 影攝魂 夢隱 入夢之光 碧血丹青 入夢·掠影步 影攝魂·虛 影攝魂·遁 影攝魂·反照 剎那·回斬 月輪·鎖魂 荊軻·影絕',
@@ -195,7 +201,7 @@ function practice(){
 function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  if(who==='hero')for(const skill of a.skills)if(skill.name.trim())apply(s,skill.mods)
- for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
+ for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
  if(g){apply(s,g.mods);apply(s,g.lines.slice(0,active(g)))}
  if(a.points)for(let k in a.points)add(s,k,a.points[k])
  const delta=k=>(s[k]||0)-(origin[k]||0)
@@ -245,11 +251,95 @@ function valid(a){return a.最小攻擊<=a.最大攻擊&&a.氣血上限>0&&a['�
 function mods(p){
  return path(p).map((m,i)=>'<div class="mod">'+field(p+'.'+i+'.key','',aff)+field(p+'.'+i+'.val','','','title="增減數值"')+btn('−','drop:'+p+':'+i)+'</div>').join('')+btn('＋ 詞條','plus:'+p)
 }
+// 每筆裝備以永久 id 識別。fixed 是面板固定加值，rolls 列出可變詞條。
+const part=i=>slots[i].replace(/[一二]$/,'')
+const equipmentBook=[
+ ...unique(slots.map((_,i)=>part(i))).map(slot=>({id:'base-'+slot,slot,name:'固定'+slot+'（待補）',fixed:{}})),
+ {id:'roll-ring',slot:'戒指',name:'隨機戒指',fixed:{},rolls:aff},
+ {id:'roll-weapon',slot:'武器',name:'隨機武器',fixed:{},rolls:aff}
+]
+const lookup=(i,id)=>equipmentBook.find(e=>e.slot===part(i)&&e.id===id)
+const fixedMods=e=>Object.entries(e.fixed).map(([key,val])=>({key,val}))
+const randomPart=e=>!!e?.rolls&&['戒指','武器'].includes(e.slot)
+function ringBusy(items,i){
+ return part(i)==='戒指'&&items.some((x,j)=>j!==i&&part(j)==='戒指'&&equipped(x)&&randomPart(lookup(j,x.id)))
+}
+function equipmentMods(x,i){
+ if(!x.id)return x.mods
+ const e=lookup(i,x.id)
+ return e?fixedMods(e).concat(randomPart(e)?x.mods.filter(m=>e.rolls.includes(m.key)):[]):[]
+}
+function equipmentList(w){
+ const items=d[w].load.裝備
+ return fold('裝備欄　·　'+items.filter(equipped).length+' / 12','<div class="kit">'+items.map((x,i)=>
+ '<button data-act="pick:'+w+':'+i+'"><small>'+slots[i]+'</small><span>'+(equipped(x)?esc(x.name):'未裝備')+'</span><span>›</span></button>').join('')+'</div>',w+'裝備')
+}
+let pickState
+const picker=$('picker')
+function pickSlot(w,i,anchor){
+ const items=d[w].load.裝備,x=items[i]
+ const old=x.saved||(!x.id&&(x.name||x.mods.length)?{name:x.name||'舊版配置',mods:x.mods}:null)
+ const options=equipmentBook.filter(e=>e.slot===part(i))
+ if(old)options.push({name:'舊版 · '+old.name,id:'old',slot:part(i),fixed:{}})
+ pickState={items,i,old,options,anchor,rolls:structuredClone(randomPart(lookup(i,x.id))?x.mods:x.cachedRolls||[])}
+ picker.innerHTML='<form><div class="row"><h3 id="pickTitle">◆　'+slots[i]+'</h3><button type="button" data-close>取消</button></div><label>穿戴裝備<select id="pickName"><option value="">未裝備</option>'+
+ options.map(e=>'<option value="'+esc(e.id)+'" '+(randomPart(e)&&ringBusy(items,i)?'disabled':'')+'>'+esc(e.name)+'</option>').join('')+
+ '</select></label><div id="pickStats"></div><div class="row"><button type="button" data-clear>卸下</button><button class="primary" type="submit">確認穿戴</button></div></form>'
+ $('pickName').value=equipped(x)?x.id||'old':''
+ $('pickName').onchange=drawGear
+ picker.querySelector('[data-close]').onclick=()=>picker.close()
+ picker.querySelector('[data-clear]').onclick=()=>commitGear('')
+ picker.querySelector('form').onsubmit=ev=>{ev.preventDefault();commitGear($('pickName').value)}
+ picker.showModal()
+ drawGear()
+}
+function placeGear(){
+ const rect=pickState.anchor.getBoundingClientRect(),p=picker.style
+ const right=rect.right+14
+ p.left=Math.max(10,Math.min(innerWidth-picker.offsetWidth-10,right+picker.offsetWidth<=innerWidth-10?right:rect.left-picker.offsetWidth-14))+'px'
+ p.top=Math.max(10,Math.min(innerHeight-picker.offsetHeight-10,rect.top+rect.height/2-picker.offsetHeight/2))+'px'
+}
+function drawGear(){
+ const {i,options,items,old,rolls}=pickState,e=options.find(a=>a.id===$('pickName').value)
+ const box=$('pickStats')
+ let html=ringBusy(items,i)?'<p>隨機戒指已穿戴在'+slots[i===10?11:10]+'，請先卸下。</p>':''
+ if(e){
+  const fixed=e.id==='old'?old.mods:fixedMods(e)
+  html+='<div class="gearMeta">固定屬性　·　唯讀</div>'+(fixed.length?fixed.map(m=>'<div class="row"><span>'+esc(m.key)+'</span><strong>'+esc(String(m.val))+'</strong></div>').join(''):'<p>固定數值待補，暫不加計。</p>')
+  if(randomPart(e)){
+   if(!rolls.length)rolls.push(mod(e.rolls[0]))
+   html+='<div class="gearMeta">隨機詞條</div>'+rolls.map((m,j)=>'<div class="roll"><select aria-label="隨機屬性 '+(j+1)+'">'+e.rolls.map(k=>'<option '+(m.key===k?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><input aria-label="隨機數值 '+(j+1)+'" type="number" inputmode="decimal" required step="any" min="0" max="1000000000" value="'+m.val+'"><button type="button" aria-label="移除詞條 '+(j+1)+'" '+(rolls.length===1?'disabled':'')+'>−</button></div>').join('')+'<button type="button" id="addRoll">＋ 隨機詞條</button>'
+  }
+ }else html+='<p>選擇裝備後可查看屬性。裝備資料將陸續補上。</p>'
+ box.innerHTML=html
+ box.querySelectorAll('.roll').forEach((row,j)=>{
+  const [sel,num,remove]=row.children
+  sel.onchange=()=>rolls[j].key=sel.value
+  num.oninput=()=>rolls[j].val=num.valueAsNumber
+  remove.onclick=()=>{rolls.splice(j,1);drawGear()}
+ })
+ if(randomPart(e))$('addRoll').onclick=()=>{if(rolls.length<200){rolls.push(mod(e.rolls[0]));drawGear();$('addRoll').scrollIntoView({block:'nearest'})}}
+ placeGear()
+}
+function commitGear(id){
+ const {items,i,old,rolls,anchor}=pickState,e=lookup(i,id)
+ if(randomPart(e)&&ringBusy(items,i))return
+ const x=id==='old'&&old?{...old}:e?{name:e.name,id:e.id,mods:randomPart(e)?structuredClone(rolls):[]}:item()
+ if(old&&id!=='old')x.saved=old
+ if(!randomPart(e)){
+  const prev=items[i],cache=randomPart(lookup(i,prev.id))?prev.mods:prev.cachedRolls
+  if(cache)x.cachedRolls=cache
+ }
+ items[i]=x
+ picker.close();save();render()
+ document.querySelector('[data-act="'+anchor.dataset.act+'"]')?.focus({preventScroll:true})
+}
 function loadout(w,t){
+ if(t==='裝備')return equipmentList(w)
  let p=w+'.load.'+t
- let rows=path(p).map((x,i)=>{let q=p+'.'+i,n=t==='裝備'?slots[i]:(t==='武蘊'?'武韻':t)+' '+(i+1)
+ let rows=path(p).map((x,i)=>{let q=p+'.'+i,n=(t==='武蘊'?'武韻':t)+' '+(i+1)
  return '<div class="strip" id="slot'+w+t+i+'">'+field(q+'.name',n,t+'庫','placeholder="選擇或自行輸入"')+(w==='hero'&&x.name.trim()?btn(x.off?'重新套用':'卸下','toggle:'+q)+(x.off?'　<small>未套用</small>':''):'')+(x.gem?'<p>'+x.gem.lv+' 級 · '+active(x.gem)+' 條副詞條</p>'+btn('解除副詞條','detach:'+q):'')+fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)+ '</div>'}).join('')
- return fold((t==='武蘊'?'武韻':t)+(t==='裝備'?'欄':'')+'　·　'+path(p).length+' 格','<p>'+(w==='hero'?'選擇或填寫名稱，再於「屬性變化」填入實際詞條。卸下會保留詞條，清空名稱即停止套用。換名稱時請核對本格詞條。':'只填尚未計入面板的差值。')+'</p><div class="two">'+rows+'</div>'+(t==='特質'||t==='武蘊'?btn('＋ 新增欄位','item:'+p):''),w+t)
+ return fold((t==='武蘊'?'武韻':t)+'　·　'+path(p).length+' 格','<p>'+(w==='hero'?'選擇或填寫名稱，再於「屬性變化」填入實際詞條。卸下會保留詞條，清空名稱即停止套用。換名稱時請核對本格詞條。':'只填尚未計入面板的差值。')+'</p><div class="two">'+rows+'</div>'+(t==='特質'||t==='武蘊'?btn('＋ 新增欄位','item:'+p):''),w+t)
 }
 function statPanel(title,keys){
  return '<section class="stat"><h3>'+title+'</h3>'+keys.map(k=>'<div class="line"><span>'+(k==='內功攻擊區間'?'空裝內功攻擊':k==='氣血回復'?'氣血回復加成':k.replace('武蘊','武韻').replace('副本進攻能力','進攻能力'))+'<em data-net="'+k+'"></em></span><output data-stat="'+k+'"></output></div>').join('')+'</section>'
@@ -294,7 +384,7 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -442,7 +532,7 @@ document.onclick=e=>{
  if(act==='stance'&&d.hero.job==='鐵衣'&&['御','破'].includes(k)){
   d.hero.stance=k;d.hero.stats={...baseFor('鐵衣',k)}
  }
- if(act==='slot'){$('hero裝備').open=true;let el=$('slothero裝備'+i);el.scrollIntoView({block:'center'});el.querySelector('input').focus({preventScroll:true});return}
+ if(act==='slot'||act==='pick')return pickSlot(act==='slot'?'hero':k,act==='slot'?i:+j,e.target.closest('[data-act]'))
  if(act==='gotoMoves'){chooseTab(0);$('moves').open=true;$('moves').scrollIntoView({block:'start'});return}
  if(act==='spring')Object.assign(d.buff,{名稱:'清泉·悟（53 級）',增傷:1.2})
  if(act==='noBuff')d.buff.增傷=0
@@ -479,6 +569,9 @@ function safe(x,model){
  if(typeof model!=='object')return x
  let out={}
  for(let k of Object.keys(model))out[k]=safe(x[k],model[k])
+ if(model.mods&&typeof x.id==='string')out.id=safe(x.id,'')
+ if(model.mods&&x.cachedRolls)out.cachedRolls=safe(x.cachedRolls,[mod()])
+ if(model.mods&&x.saved)out.saved={name:safe(x.saved.name,''),mods:safe(x.saved.mods,[mod()])}
  if(model.mods&&x.off===true)out.off=true
  if(model.mods&&x.gem)out.gem=safe(x.gem,gem(''))
  if('key' in model&&!aff.includes(out.key))throw Error()
@@ -494,6 +587,16 @@ $('file').onchange=async e=>{
  if(v.version!==3||!schools.includes(v.hero.job)||!schools.includes(v.enemy.job)||!v.hero.skills.length||v.gems.length!==2||v.gems.some(g=>g.lines.length!==8||!Number.isInteger(g.lv)||g.lv<1||g.lv>25)||!['攜帶技能',...Object.keys(book)].includes(v.group)||!['額外加入',...array(6,i=>'第 '+(i+1)+' 格')].includes(v.replace))throw Error()
  for(let k of Object.keys(x.manual))if(k.startsWith('m:'))v.manual[k]=safe(x.manual[k],move())
  for(let w of ['hero','enemy'])if(v[w].load.內功.length!==6||v[w].load.裝備.length!==12)throw Error()
+ for(const w of ['hero','enemy']){
+  let items=v[w].load.裝備
+  items.forEach((x,i)=>{if(!x.id)return
+   const e=lookup(i,x.id)
+   if(!e)throw Error()
+   x.name=e.name
+   if(!randomPart(e))x.mods=[]
+  })
+  if(items.filter((x,i)=>part(i)==='戒指'&&equipped(x)&&randomPart(lookup(i,x.id))).length>1)throw Error()
+ }
  if(!Number.isInteger(v.choice)||v.choice<0||v.choice>=v.hero.skills.length)throw Error()
  if(!confirm('以匯入檔取代目前新版設定？'))return
  d=v;chooseTab(0);save()
