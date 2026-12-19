@@ -222,13 +222,44 @@ const move=(name='普通攻擊',count=0,total=0)=>({name,count,original:name,bas
 const timing={interval:0,first:0,hpWhen:'停用',hpLimit:30,hpBonus:0}
 const forgeSlots=[6,1,3,4,5,7],socketSlots=[[6,6],[0,4],[2,3],[4,3],[3,6],[7,4],[10,3],[11,3]]
 const enhanceKeys=['防禦 破防','防禦 破防','命中 元素抗性','氣血上限 元素攻擊','格擋 元素抗性 忽視元素抗性','格擋 元素抗性 忽視元素抗性','最小攻擊 最大攻擊 元素攻擊','最小攻擊 最大攻擊 會心抗性','會心 會心抗性','會心 會心抗性','命中 格擋','命中 格擋'].map(s=>split(s))
-const stoneKeys=['空孔','攻擊','命中','會心','破防','元素攻擊','忽視元素抗性','破盾','氣血上限','防禦','格擋','氣盾','元素抗性','會心抗性','力量','氣海','身法','根骨','耐力','首領克制','流派克制','流派抵禦','最小攻擊','最大攻擊','治療強度']
+const stoneKeys=['空孔','外功破防','外功防禦','攻擊','命中','會心','破防','元素攻擊','忽視元素抗性','破盾','氣血上限','防禦','格擋','氣盾','元素抗性','會心抗性','力量','氣海','身法','根骨','耐力','首領克制','流派克制','流派抵禦','最小攻擊','最大攻擊','治療強度']
 const jadeGroups=[['攻擊',[6,7,10,11]],['防禦',[0,3,4,2]]]
 const jadeType=i=>jadeGroups.find(([,ids])=>ids.includes(i))?.[0]
 const jadeName=n=>typeof n==='string'?n.trim().slice(0,36):''
 const jadeLevel=n=>Number.isInteger(n)&&n>=1&&n<=6?n:1
-// 每筆資料只適用於指定的玉石、部位類型與等級，不推算未收錄等級。
+// 名稱、截圖等級、攻防各自的屬性／當前值／升一級增量。缺增量時只能按等級平均估算。
+const jadeSource=[
+ ['臨風青玉',1,['忽視元素抗性',112,112],['耐力',28,23]],
+ ['太湖玉',1,['外功破防',62,62],['外功防禦',124,124]],
+ ['蒼嶺玉',2,['流派克制',136,68],['流派抵禦',136,68]],
+ ['碧水玉',1,['攻擊',31,44],['氣血上限',665,665]],
+ ['紫金玉',3,['破盾',111,37],['氣血上限',1995,665]],
+ ['乘風玉龍',2,['流派克制',186,124],['流派抵禦',186,124]],
+ ['青嵐玉符',2,['會心',75,44],['會心抗性',75,44]],
+ ['清霜玉笏',1,['攻擊',68,68],['氣血上限',1094,1094]],
+ ['丹霞玉',3,['命中',69,19],['格擋',69,19]],
+ ['藏鋒玉玦',3,null,['元素抗性',105]]
+]
 const jadeValues=[],jadeSets=[]
+for(const [name,at,atkRow,defRow] of jadeSource){
+ for(const [kind,entry] of [['攻擊',atkRow],['防禦',defRow]]){
+  if(!entry)continue
+  const [key,current,step]=entry
+  for(let level=1;level<=6;level++){
+   if(step==null&&level!==at&&level!==1)continue
+   const val=step==null?current*level/at:current+(level-at)*step
+   const estimated=level!==at&&(level!==at+1||step==null)
+   jadeValues.push({name,kind,key,level,val,estimated,step})
+  }
+ }
+}
+function jadeGuide(){
+ const cell=r=>r?r.key+' +'+r.val+(r.estimated?'（估）':'')+(r.step==null?' · 增量待補':' · 每級 +'+r.step):'待補'
+ return fold('玉石圖鑑　·　1 級與升級增量','<p>每級沿用截圖的升級增量。「估」表示回推或延伸試算，已計入面板。藏鋒玉玦僅見 3 級防禦，1 級暫按 105 ÷ 3 估算。自訂值優先。</p>'+jadeSource.map(([name])=>{
+  const base=kind=>jadeValues.find(r=>r.name===name&&r.level===1&&r.kind===kind)
+  return '<div class="shopCard"><b>'+name+'</b><div>攻擊部位　'+cell(base('攻擊'))+'</div><div>防禦部位　'+cell(base('防禦'))+'</div></div>'
+ }).join(''),'jadeGuide')
+}
 function jadeRecords(rows){
  if(!Array.isArray(rows))return []
  return rows.slice(0,200).filter(r=>jadeName(r?.name)&&['攻擊','防禦'].includes(r.kind)&&r.level===jadeLevel(r.level)&&stoneKeys.includes(r.key)&&r.key!=='空孔'&&Number.isFinite(r.val)&&r.val>0&&r.val<=1e9).map(r=>({name:jadeName(r.name),level:r.level,kind:r.kind,key:r.key,val:r.val}))
@@ -731,8 +762,12 @@ function jadePlan(work,i){
   const match=r=>r.kind===kind&&r.name===name&&r.level===level
   const local=work.records.filter(match),effects=local.length?local:jadeValues.filter(match)
   if(!effects.length)return '此級數值待補，未計入'
-  mods.push(...effects)
-  return (local.length?'自訂 · ':'')+effects.map(r=>r.key+' +'+r.val).join('、')
+  const external=attackKey(d.hero.job)==='外功攻擊'
+  for(const r of effects){
+   if(r.key!=='外功破防')mods.push(r)
+   else if(external)mods.push({...r,key:'破防'})
+  }
+  return (local.length?'自訂 · ':'')+effects.map(r=>r.key+' +'+r.val+(r.estimated?'（估）':'')+(r.key==='外功破防'&&!external?' · 內功未計入':'')).join('、')
  })
  const rules=jadeSets.filter(r=>(!r.slots||r.slots.includes(i))&&(!r.kind||r.kind===kind))
  const active=[]
@@ -812,7 +847,7 @@ function jadeCard(work,i){
 }
 function jadeView(work,grid){
  const editor='<p>可先登錄實測值。同名、同級、同類部位共用一筆數值，重複登錄可更新。自訂資料只保存在你的配裝中。</p><div class="jadeEdit"><label>玉石名稱<input id="jadeNew" list="jadeNames" maxlength="36"></label><label>部位類型<select id="jadeKind">'+jadeOptions(['攻擊','防禦'],'攻擊')+'</select></label><label>玉石等級<select id="jadeLevel">'+jadeLevels(1)+'</select></label><label>加成屬性<select id="jadeKey">'+jadeOptions(stoneKeys.slice(1),'攻擊')+'</select></label><label>固定數值<input id="jadeValue" type="number" min="0" step="any"></label>'+btn('儲存數值','jadeSave')+'</div><div id="jadeError" role="status"></div>'+work.records.map((r,j)=>'<div class="jadeRecord"><span>'+esc(r.name)+' · '+r.level+' 級 · '+r.kind+'部位 · '+r.key+' +'+r.val+'</span>'+btn('移除','jadeDrop:'+j)+'</div>').join('')
- return '<p>選擇或輸入玉石名稱，再選等級。每個部位獨立判定套裝，兩枚戒指分開計算。清空名稱即可卸下。</p><datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
+ return '<p>選擇或輸入玉石名稱，再選等級。每個部位獨立判定套裝，兩枚戒指分開計算。清空名稱即可卸下。「估」為推算值，已納入試算。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
 }
 function refreshJades(i){
  const work=d.hero.workshop,plan=jadePlan(work,i)
