@@ -111,6 +111,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .jadeRow small{grid-column:2/-1;color:#9acbc3;overflow-wrap:anywhere}
 .jadeRow small:empty{display:none}
 .jadeSpecial{margin-top:14px;padding:9px;border:1px solid #8a739f;border-radius:9px;background:#322841;color:#efdafa}.jadeSpecial .jadeRow{margin-top:5px}.jadeSet{white-space:pre-line;line-height:1.75;border-top:1px solid #36565d;margin-top:12px;padding-top:10px;color:#efce92;font-size:13px;overflow-wrap:anywhere}
+.jadeSet{display:grid;gap:8px}.soulItem{padding:10px;background:#0a2229;border:1px solid #34545a;border-radius:8px;color:#c5d5d8}.soulTitle,.soulList{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.soulTitle{justify-content:space-between;margin-bottom:3px}.soulTitle b{font-size:14px}.soulList{margin-top:7px}.soulStone{color:#a9bdc2;background:#142f37;padding:2px 6px;border-radius:5px;border:1px solid #365159}.soulItem.live{border-color:#ab8952;background:#2b2a20;color:#ffe1aa}.soulItem.live b{color:#ffda86}.soulStone.fitted,.shopCard .jadeRow select:first-of-type:has(option:checked:not([value=""])){background:#124943;border-color:#50ac9e;color:#abffdf;font-weight:600}.soulItem.muted{background:#122328;border-color:#334045;color:#89979c}.soulItem.muted .soulStone{background:#202f34;border-color:#3e4b50;color:#97a4a9}.soulItem.muted .fitted{color:#b2bec1}
 .jadeEdit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));align-items:end;gap:8px}
 .jadeEdit label{display:block}
 .jadeRecord{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;overflow-wrap:anywhere;border-bottom:1px solid #36565d;padding:6px 0}
@@ -270,8 +271,7 @@ for(const [name,at,atkRow,defRow] of jadeSource){
   const [key,current,step,known] = entry
   for(let level=1;level<=6;level++){
    const val=known?.[level]??(current+(level-at)*step)
-   const estimated=known?known[level]==null:level!==at&&level!==at+1
-   jadeValues.push({name,kind,key,level,val,estimated,step})
+   jadeValues.push({name,kind,key,level,val,step})
   }
  }
 }
@@ -281,8 +281,8 @@ function jadeLabel(k,kind){
  return kind==='攻擊'&&['攻擊','命中','破防','破盾'].includes(key)?attackKey(d.hero.job).slice(0,2)+key:key
 }
 function jadeGuide(){
- const cell=r=>r?jadeLabel(r.key,r.kind)+' +'+r.val+(r.estimated?'（估）':'')+(r.name==='藏鋒玉玦'?' · 平均每級 +37（估）':' · 每級 +'+r.step):'待補'
- return fold('玉石圖鑑　·　1 級與升級增量','<p>攻擊、命中、破防與破盾隨職業切換內外功，會心共用。防禦依玉石標示計算。每級沿用截圖的升級增量。「估」表示回推或延伸試算，已計入面板。藏鋒玉玦的全元素抗性已確認 1 級 +31、3 級 +105，其餘等級暫按平均每級 +37 估算。自訂值優先。</p>'+jadeSource.map(([name])=>{
+ const cell=r=>r?jadeLabel(r.key,r.kind)+' +'+r.val+' · 每級 +'+r.step:'待補'
+ return fold('玉石圖鑑　·　1 級與升級增量','<p>攻擊、命中、破防與破盾隨職業切換內外功，會心共用。防禦依玉石標示計算。玉石每級固定增加。藏鋒玉玦攻擊部位的屬性和增量待補，仍可啟動玉魂。自訂值優先。</p>'+jadeSource.map(([name])=>{
   const base=kind=>jadeValues.find(r=>r.name===name&&r.level===1&&r.kind===kind)
   return '<div class="shopCard"><b>'+name+'</b><div>攻擊部位　'+cell(base('攻擊'))+'</div><div>防禦部位　'+cell(base('防禦'))+'</div></div>'
  }).join(''),'jadeGuide')
@@ -802,28 +802,32 @@ function jadePlan(work,i){
   const local=work.records.filter(match),effects=local.length?local:jadeValues.filter(match)
   if(!effects.length)return '此級數值待補，未計入'
   mods.push(...effects.map(r=>({...r,key:jadeStat(r.key)})))
-  return (local.length?'自訂 · ':'')+effects.map(r=>jadeLabel(r.key,kind)+' +'+r.val+(r.estimated?'（估）':'')).join('、')
+  return (local.length?'自訂 · ':'')+effects.map(r=>jadeLabel(r.key,kind)+' +'+r.val).join('、')
  })
  const rules=jadeSets.filter(r=>r.slot===i).sort((a,b)=>b.names.length-a.names.length)
- const active=[],hints=[]
- let main=false
+ const active=[],sets=[]
+ let winner=0
  for(const rule of rules){
   const levels=rule.names.map(n=>Math.max(0,...valid.filter(t=>t.name===n).map(t=>t.level)))
-  const missing=rule.names.filter((n,j)=>!levels[j])
-  if(missing.length){
-   if(!main&&!rule.extra)hints.push(rule.title+'　缺 '+missing.join('、'))
-   continue
-  }
-  if(main&&!rule.extra)continue
-  if(!rule.extra)main=true
-  const level=Math.min(...levels)
+  const min=Math.min(...levels),level=min||1
+  const dim=!rule.extra&&winner>rule.names.length
+  const on=!!min&&(rule.extra||!winner)
   const effects=Object.entries(rule.stats).map(([key,rate])=>({key,val:Math.round(rate*level)}))
+  const text=effects.map(m=>m.key+' +'+m.val).join('、')
+  const pending=!rule.seen.includes(level)&&Object.values(rule.stats).includes(12.5)
+  sets.push({rule,levels,level,preview:!min,on,dim,text,pending})
+  if(!on)continue
+  if(!rule.extra)winner=rule.names.length
   mods.push(...effects)
-  const label=rule.title+' '+level+' 級'+(rule.seen.includes(level)?'':'（估）')
-  active.push(label+'　'+effects.map(m=>m.key+' +'+m.val).join('、'))
+  active.push(rule.title+' '+level+' 級　'+text)
  }
- return {rows,mods,active,summary:[...active,...(!main?[rules.length?'一般玉魂尚未湊齊':'玉魂組合待補']:[]),...hints.reverse()].join('\n')}
-
+ return {rows,mods,active,sets,summary:active.join('\n')}
+}
+function jadeSetView(plan){
+ return plan.sets.map(({rule,levels,level,preview,on,dim,text,pending})=>{
+  const chips=rule.names.map((name,j)=>'<span class="soulStone'+(levels[j]?' fitted':'')+'">'+(levels[j]?'✓ ':'')+esc(name)+(levels[j]?' '+levels[j]+'級':'')+'</span>').join('')
+  return '<section class="soulItem'+(on?' live':dim?' muted':'')+'"><div class="soulTitle"><b>'+esc(rule.title)+(on?'（啟用）':'（未啟用）')+'</b><span>'+(preview?'預覽 ':'')+level+' 級</span></div><div>'+esc(text)+(pending?' · 五維數值待核對':'')+'</div><div class="soulList" aria-label="所需玉石">'+chips+'</div></section>'
+ }).join('')
 }
 const shopLabel=i=>i===3?'胸甲':slots[i]
 function shopHead(i){
@@ -885,16 +889,16 @@ function jadeCard(work,i){
   const pick='<select aria-label="'+label+'玉石" data-path="'+p+'.name"><option value="">空孔</option>'+(invalid?'<option disabled selected>'+esc(stone.name)+'（舊）</option>':'')+jadeOptions(list,stone.name)+'</select>'
   return (special?'<div class="jadeSpecial"><b>臨風青玉專孔</b>':'')+'<div class="jadeRow"><span>'+(j+1)+'孔</span>'+pick+'<select aria-label="'+label+'等級" data-path="'+p+'.level">'+jadeLevels(stone.level)+'</select><small id="jadeRow'+i+'-'+j+'">'+esc(plan.rows[j])+'</small></div>'+(special?'</div>':'')+(old?'<label><input type="checkbox" style="width:auto" data-old-jade="'+i+'-'+j+'" '+(stone.useOld?'checked':'')+'> 無玉石時沿用 '+stone.key+' +'+stone.val+'</label>':'')
  }).join('')
- return '<div class="shopCard">'+shopHead(i)+'<small>'+jadeType(i)+'部位 · '+(windSlot(i)?'5 普通孔 ＋ 1 專孔':stones.length+' 孔')+'</small>'+rows+'<div class="jadeSet" id="jadeSet'+i+'">'+esc(plan.summary)+'</div></div>'
+ return '<div class="shopCard">'+shopHead(i)+'<small>'+jadeType(i)+'部位 · '+(windSlot(i)?'5 普通孔 ＋ 1 專孔':stones.length+' 孔')+'</small>'+rows+'<div class="jadeSet" aria-live="polite" id="jadeSet'+i+'">'+jadeSetView(plan)+'</div></div>'
 }
 function jadeView(work,grid){
  const editor='<p>可先登錄實測值。同名、同級、同類部位共用一筆數值，重複登錄可更新。自訂資料只保存在你的配裝中。</p><div class="jadeEdit"><label>玉石名稱<input id="jadeNew" list="jadeNames" maxlength="36"></label><label>部位類型<select id="jadeKind">'+jadeOptions(['攻擊','防禦'],'攻擊')+'</select></label><label>玉石等級<select id="jadeLevel">'+jadeLevels(1)+'</select></label><label>加成屬性<select id="jadeKey">'+jadeOptions(stoneKeys.slice(1).filter(k=>jadeStat(k)===k),'攻擊')+'</select></label><label>固定數值<input id="jadeValue" type="number" min="0" step="any"></label>'+btn('儲存數值','jadeSave')+'</div><div id="jadeError" role="status"></div>'+work.records.map((r,j)=>'<div class="jadeRecord"><span>'+esc(r.name)+' · '+r.level+' 級 · '+r.kind+'部位 · '+r.key+' +'+r.val+'</span>'+btn('移除','jadeDrop:'+j)+'</div>').join('')
- return '<p>選玉石與等級，選空孔可卸下。一般玉魂只啟動所需玉石最多的一組，等級取指定玉石的最低級。臨風青玉專孔可同時啟動額外效果。「估」已納入試算。新玉石可從自訂數值新增。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
+ return '<p>選玉石與等級，選空孔可卸下。一般玉魂只啟動所需玉石最多的一組，等級取指定玉石的最低級。臨風青玉專孔可同時啟動額外效果。亮色勾選代表已鑲嵌，灰色套裝表示已被更多顆的組合取代。未湊齊時預覽 1 級效果。新玉石可從自訂數值新增。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
 }
 function refreshJades(i){
  const work=d.hero.workshop,plan=jadePlan(work,i)
  plan.rows.forEach((v,j)=>$('jadeRow'+i+'-'+j).textContent=v)
- $('jadeSet'+i).textContent=plan.summary
+ $('jadeSet'+i).innerHTML=jadeSetView(plan)
  $('jadeNames').innerHTML=jadeNames(work)
  refresh();save()
 }
