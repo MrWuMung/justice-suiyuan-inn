@@ -98,6 +98,8 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .stageGrid select,.stagePreset{display:block;width:100%;font-size:16px;padding:7px 3px;margin:3px 0 0;min-height:38px}
 .stageGrid select:has(option:checked:not([value="0"])){color:#ffdc98;border-color:#967c4f}
 .stageResult{margin:11px 0 0;padding-top:9px;border-top:1px solid #29474e;font-size:13px;line-height:1.7;color:#abd7d0}
+.shopCard .stageRates{margin:8px 0 0;padding:0;background:none;border:none;font-size:13px;color:#b2c9c7;line-height:1.8}
+.shopCard .stageRates summary{padding:5px 0;font-size:13px;color:#abd7d0;cursor:pointer}
 .stageResult strong{color:#ffdc98}
 .stageResult small{display:block;color:#b2c9c7}
 .stageTools{display:flex;gap:6px;align-items:center;margin:8px 0}
@@ -771,15 +773,38 @@ function bondView(items){
  '<p>含同契珞自身。僅計 137 階時，2 件會心 +100，4 件改為 +200。</p>'
 }
 // 以各階完美度依序比對，不能單用總和推算。
-const observedStages={6:[
- {levels:[100,100,90,90,80,0],bonus:{攻擊:322,元素攻擊:534}},
- {levels:[100,100,100,80,80,0],bonus:{攻擊:319,元素攻擊:528}}
-]}
-function stageBonus(work,i){
- if(work.legacy[i])return work.boosts[i]
- const levels=work.stages[i]
- return observedStages[i]?.find(r=>r.levels.every((v,j)=>v===levels[j]))?.bonus
+// 各列依序為三至五階完美度（每 10% 一格）及兩項黃色加成。
+// 係數為前兩階合計、三至五階每 10% 增量。以飾品兩屬性滿階占比的平均為參考，
+// 在符合所有實測值的解中，選取各階滿值與等比例參考值平方差最小者。
+const observedStages={},stageRates={}
+function registerStages(indices,keys,rows,rates){
+ const presets=rows.map(([a,b,c,x,y])=>({levels:[100,100,a*10,b*10,c*10,0],bonus:{[keys[0]]:x,[keys[1]]:y}}))
+ for(const i of indices){
+  observedStages[i]=presets
+  stageRates[i]=Object.fromEntries(keys.map((k,j)=>[k,rates[j]]))
+ }
 }
+registerStages([8, 9],["會心", "會心抗性"],[[7, 10, 4, 533, 314], [9, 7, 8, 607, 357], [10, 7, 8, 620, 365], [10, 6, 10, 654, 384]],[[134.0, 13.0, 20.0, 27.0], [88.0, 8.0, 11.0, 15.0]])
+registerStages([6],["攻擊", "元素攻擊"],[[9, 9, 8, 322, 534], [10, 8, 8, 319, 528]],[[70.7358227, 6.6413147, 9.6413147, 13.090064], [117.3522722, 10.502637, 16.502637, 21.7000328]])
+registerStages([0],["防禦", "破防"],[[10, 8, 10, 1031, 728], [10, 8, 7, 912, 644]],[[209.1687319, 19.6040413, 28.6405235, 39.6666667], [147.7300807, 13.8459841, 20.2262598, 28.0]])
+registerStages([2],["命中", "元素抗性"],[[10, 7, 7, 381, 296], [9, 8, 8, 402, 312]],[[90.8322514, 8.4216323, 12.497303, 16.9243293], [70.7229997, 6.663353, 9.6128591, 13.0504938]])
+registerStages([1],["防禦", "破防"],[[10, 6, 10, 793, 491], [10, 10, 6, 761, 471]],[[172.3023195, 16.1586098, 23.6944739, 31.6944739], [106.6635115, 10.0029689, 14.644175, 19.644175]])
+registerStages([4],["元素抗性", "忽視元素抗性"],[[10, 6, 8, 209, 216], [10, 10, 8, 237, 244]],[[48.6822139, 4.5607136, 7.0, 9.0888312], [50.8744622, 4.7702489, 7.0, 9.4278811]])
+registerStages([10, 11],["命中", "格擋"],[[7, 9, 6, 170, 155], [8, 9, 7, 182, 166], [9, 9, 8, 194, 177]],[[42.0764243, 4.0538565, 5.7633021, 7.9461435], [38.1504659, 3.7238399, 5.2361883, 7.2761601]])
+function stageInfo(work,i){
+ if(work.legacy[i])return {bonus:work.boosts[i],status:''}
+ const levels=work.stages[i], [one,two,a,b,c,six]=levels
+ if(!stageRates[i])return {status:'缺強化截圖，未計入'}
+ if(!levels.some(Boolean))return {status:'未強化'}
+ if(one!==100||two!==100)return {status:'第 1、2 階須皆為 100%，未計入'}
+ if((!a&&(b||c))||(!b&&c))return {status:'請先選擇前一階，未計入'}
+ const sample=observedStages[i].find(r=>r.levels.slice(0,5).every((v,j)=>v===levels[j]))
+ const bonus=sample?.bonus??Object.fromEntries(Object.entries(stageRates[i]).map(([k,[base,x,y,z]])=>
+  [k,Math.round(base+(x*a+y*b+z*c)/10+1e-7)]))
+ const status=sample?'截圖實測':i===8||i===9?'飾品公式推算':'依飾品比例推算'
+ return {bonus,status:status+(six?' · 第 6 階未計入':'')}
+}
+function stageBonus(work,i){return stageInfo(work,i).bonus}
 function applyWorkshop(s,work){
  for(let i=0;i<slots.length;i++){
   const bonus=stageBonus(work,i)
@@ -859,19 +884,21 @@ function shopNumber(p,label){
  return field(p,'',null,'min="0" inputmode="decimal"').replace('aria-label="'+p+'"','aria-label="'+label+'"')
 }
 function stageSummary(i){
- const work=d.hero.workshop,levels=work.stages[i],bonus=stageBonus(work,i)
- const keys=enhanceKeys[i].join('、').replace('最小攻擊、最大攻擊','攻擊')
+ const work=d.hero.workshop,levels=work.stages[i],{bonus,status}=stageInfo(work,i)
+ const keys=(stageRates[i]?Object.keys(stageRates[i]):enhanceKeys[i]).join('、').replace('最小攻擊、最大攻擊','攻擊')
  const head=work.legacy[i]?'沿用舊加成':'總完美度 '+sum(levels)+'%'
- const line=bonus?Object.entries(bonus).filter(([,v])=>v).map(([k,v])=>k+' +'+fmt(v)).join('、'):levels.some(Boolean)?'此組合待補，未計入':'未強化'
- return '<strong>'+head+'</strong>　'+line+(!bonus?'<small>基礎屬性 · '+keys+'</small>':'')
+ const line=bonus?Object.entries(bonus).filter(([,v])=>v).map(([k,v])=>k+' +'+fmt(v)).join('、'):''
+ return '<strong>'+head+'</strong>　'+esc(status)+(line?'<br>'+line:'')+(!bonus?'<small>基礎屬性 · '+keys+'</small>':'')
 }
 function stageCard(i){
  const work=d.hero.workshop,levels=work.stages[i],name=shopLabel(i)
  const choices=[0,100,90,80,70,60,50,40,30,20,10]
  const fields=levels.map((v,j)=>'<label>第 '+(j+1)+' 階<select aria-label="'+name+'第'+(j+1)+'階完美度" data-stage="'+i+'" data-rank="'+j+'">'+choices.map(n=>'<option value="'+n+'" '+(v===n?'selected':'')+'>'+(n?n+'%':'未強化')+'</option>').join('')+'</select></label>').join('')
  const presets=observedStages[i],old=Object.values(work.boosts[i]).some(Boolean)
+ const rates=stageRates[i]
+ const detail=rates?'<details id="stageRates'+i+'" class="stageRates"><summary>第 3～5 階每提升 10% 的推算加成</summary>'+Object.entries(rates).map(([key,r])=>'<div>'+key+'　'+r.slice(1).map(v=>'+'+Number(v.toFixed(2))).join(' ／ ')+'</div>').join('')+'</details>':''
  const preset=presets?'<select aria-label="'+name+'實測組合" data-preset="'+i+'"><option value="">套用實測組合</option>'+presets.map((r,j)=>'<option value="'+j+'">'+r.levels.slice(0,5).join(' / ')+'%</option>').join('')+'</select>':''
- return '<div class="shopCard" data-stage-card="'+i+'">'+shopHead(i)+'<div class="stageGrid">'+fields+'</div><div class="stageTools">'+preset+'<button data-clear-stage="'+i+'">清空</button>'+(old?'<button data-old-stage="'+i+'">沿用舊加成</button>':'')+'</div><div class="stageResult" aria-live="polite" id="stageResult'+i+'">'+stageSummary(i)+'</div></div>'
+ return '<div class="shopCard" data-stage-card="'+i+'">'+shopHead(i)+'<div class="stageGrid">'+fields+'</div><div class="stageTools">'+preset+'<button data-clear-stage="'+i+'">清空</button>'+(old?'<button data-old-stage="'+i+'">沿用舊加成</button>':'')+'</div><div class="stageResult" aria-live="polite" id="stageResult'+i+'">'+stageSummary(i)+'</div>'+detail+'</div>'
 }
 function editStages(i,levels,old=false){
  const work=d.hero.workshop
@@ -888,7 +915,7 @@ function workshopView(){
  const work=d.hero.workshop
  const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(stageCard).join('')
  const grid=html=>'<div class="shopGrid">'+html+'</div>'
- const boost=fold('裝備強化　·　12 個部位','<p>逐階選擇完美度，未解鎖的階層留在「未強化」。同樣的總完美度可能有不同加成。只有符合實測組合的數值會計入面板，換裝保留設定。</p><p>目前收錄武器兩組實測。舊加成會保留至選擇階層或清空，可隨時切回。</p>'+grid(cards),'heroEnhance')
+ const boost=fold('裝備強化　·　12 個部位','<p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階待補，只計入前五階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。胸甲、鞋子、項鍊待補。換裝保留設定。</p>'+grid(cards),'heroEnhance')
  const forge=fold('裝備打造　·　6 個部位',grid(forgeSlots.map(i=>'<div class="shopCard">'+shopHead(i)+'<small>打造效果待補</small></div>').join('')),'heroCraft')
  return boost+forge+fold('鑲嵌玉石　·　32 孔',jadeView(work,grid),'heroStones')
 }
@@ -1221,6 +1248,7 @@ function update(e){
  if(el.dataset.stage!==undefined){
   const i=+el.dataset.stage,levels=d.hero.workshop.stages[i].slice()
   levels[+el.dataset.rank]=+el.value
+  if(+el.dataset.rank>=2&&+el.value&&!levels[0]&&!levels[1])levels[0]=levels[1]=100
   return editStages(i,levels)
  }
  if(el.dataset.preset!==undefined){
