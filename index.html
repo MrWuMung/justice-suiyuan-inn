@@ -118,6 +118,9 @@ const naked=Object.freeze({...Object.fromEntries(Object.keys(sample).map(k=>[k,0
  防禦:666,格擋:77,會心抗性:142,氣盾:120,元素抗性:40,外功防禦:666,內功防禦:666,外功格擋:77,內功格擋:77,抗外會心:142,抗內會心:142})
 const schoolBases=Object.freeze({
  碎夢:naked,
+ 滄瀾:Object.freeze({...naked,總評:44927,副本進攻能力:3442,身法:94,耐力:92,幸運:30,命中:102,會心:190,
+  怪物克制:0,'怪物克制%':0.9,防禦:672,外功防禦:672,內功防禦:672,格擋:78,外功格擋:78,內功格擋:78,
+  會心抗性:673,抗外會心:673,抗內會心:673}),
  血河:Object.freeze({...naked,總評:44512,副本進攻能力:3289,氣血上限:20728,會心:188,首領克制:680,怪物克制:340,輕功:104,最小攻擊:386,最大攻擊:526,不屈:0,不屈上限:100}),
  玄機:Object.freeze({...naked,武蘊階段:4,總評:44562,耐力:92,命中:480,會心:194,
   防禦:672,外功防禦:672,內功防禦:672,會心抗性:143,抗外會心:143,抗內會心:143,
@@ -346,6 +349,7 @@ function refresh(){
  document.querySelectorAll('[data-stat]').forEach(el=>{
   let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
   el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
+  if(d.hero.job==='滄瀾'&&['武蘊等級','武蘊階段'].includes(k))el.textContent='待補'
   if(k==='不屈')el.textContent=v+'/'+a.不屈上限
   el.previousElementSibling.querySelector('em').textContent=diff?(diff>0?'+':'')+number(diff,k):''
  })
