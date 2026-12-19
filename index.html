@@ -1,12 +1,27 @@
 <!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聽潮閣｜逆水寒・角色與木樁試算</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}details,.strip{scroll-margin-top:76px}select{height:44px;padding-block:4px}body{margin:0;color:#dbefed;background:radial-gradient(ellipse at top left,#214847,transparent 65%) fixed,#091e28;font:15px/1.65 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}main,nav,.head{max-width:1260px;margin:auto;padding:0 3%}header{position:relative;overflow:hidden;background:#103637}header svg{height:100%;width:65%;position:absolute;right:0;bottom:0}.head{position:relative;padding-block:23px}h1,h2,h3{font-family:serif;letter-spacing:.08em;margin:0;color:#fff2d3}h1{font-size:30px}h2{font-size:21px}h3{font-size:18px;color:#a5efe4;margin-bottom:9px}small,p,label,summary{font-size:14px;color:#aecbc9}p{margin:6px 0 13px}b,strong,a{color:#ffdb94}b{font:600 26px Georgia,serif}nav,.row,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.row{justify-content:space-between;margin:6px 0 12px}.seal{background:#9f412f;padding:3px 5px;font-size:20px;border:1px solid #fbb596;border-radius:6px}
-nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex-wrap:nowrap;overflow:auto;border-bottom:1px solid #3b6464}button,select,input{font:inherit;color:inherit;border-radius:6px;background:#0c2730;border:1px solid #38585e;padding:8px 10px;min-width:0;max-width:100%}button,summary,select{cursor:pointer}button:hover,.active,.primary{background:#246760;color:#fff4d9;border-color:#80cbb8}nav button{border:0;background:none;padding:14px;white-space:nowrap;border-radius:0;border-bottom:3px solid transparent}nav .active{border-color:#efcf8e}input,select{width:100%;display:block;color:#ebfffc;font-size:16px;margin:3px 0}input:focus,select:focus{outline:2px solid #86daca}input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none}section,details,.panel{background:#14323ceb;border:1px solid #35545a;border-radius:12px;padding:18px;margin-bottom:14px;min-width:0}details{background:#102c35}summary{font-size:16px;color:#f6dfb3}details[open]>summary{margin-bottom:14px}.grid,.two,.stats,.four{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:1.02fr repeat(3,minmax(0,1fr))}.stat{padding:14px 10px}.line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 7px;background:#0a202965;margin-top:4px;color:#c8e4e0;min-height:37px}.line input{width:46%;text-align:right;border-color:transparent;background:#a0ded708;color:#a4ede2;padding:3px;margin:0}.line input:hover{border-color:#7cc6be}.line span{font-size:13px}.line em{display:block;color:#ffd895;font-size:12px;font-style:normal}.gear{display:grid;grid-template-columns:repeat(3,44px);gap:20px;justify-content:center;margin:32px auto}.gear button{transform:rotate(45deg);width:44px;height:44px;padding:0;background:linear-gradient(135deg,#241f3d,#734b80);border:1px solid #ce9eda;box-shadow:0 0 0 3px #132630;border-radius:4px}.gear button span{display:block;transform:rotate(-45deg);font:15px serif}.gear button.on{border-color:#ffdd89;background:#836036}.gear button:hover{background:#37635e}.sub{padding:11px 13px;border-radius:8px;background:#0a242e;color:#a3dcd1;font-size:14px;margin:10px 0}.metric{background:#0a242ebf;padding:14px;border-radius:9px}.metric b{display:block;margin-top:5px;overflow-wrap:anywhere}.report{background:radial-gradient(ellipse at center,#66563d61,transparent 58%),linear-gradient(140deg,#173c48,#102333);border:1px solid #617176}.hero{display:flex;justify-content:space-evenly;align-items:center;gap:8px;flex-wrap:wrap;text-align:center;margin:22px 0}.hero b{font-size:clamp(32px,4vw,50px);text-shadow:0 0 25px #ffe2886b}.ring{display:grid;place-items:center;width:98px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#f5d081 var(--p),#39505a 0)}.ring div{background:#14313b;border-radius:50%;width:90%;height:90%;display:grid;place-content:center;font-size:19px}.entry{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;align-items:center;gap:6px;padding:8px;border-bottom:1px solid #31525b;text-align:right}.entry>:first-child{text-align:left;overflow-wrap:anywhere}.bar{display:block;height:4px;background:linear-gradient(90deg,#79c6b8 var(--p),#203d46 0);margin-top:4px}.mod{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:6px}.mod input,.mod select{padding:6px}.strip{padding:10px;background:#0e2833;border-radius:9px}.strip .row{margin:0}.strip details{margin:4px 0;padding:8px}.dim{opacity:.57}.wide{grid-column:1/-1}footer{padding:18px 0 55px;color:#9ab8b9;font-size:13px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}iframe{width:100%;height:83vh;border:0;border-radius:10px}#toast{color:#9de7d0}#page{overflow-wrap:anywhere}label{display:block;min-width:0}button{touch-action:manipulation}
+nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex-wrap:nowrap;overflow:auto;border-bottom:1px solid #3b6464}button,select,input{font:inherit;color:inherit;border-radius:6px;background:#0c2730;border:1px solid #38585e;padding:8px 10px;min-width:0;max-width:100%}button,summary,select{cursor:pointer}button:hover,.active,.primary{background:#246760;color:#fff4d9;border-color:#80cbb8}nav button{border:0;background:none;padding:14px;white-space:nowrap;border-radius:0;border-bottom:3px solid transparent}nav .active{border-color:#efcf8e}input,select{width:100%;display:block;color:#ebfffc;font-size:16px;margin:3px 0}input:focus,select:focus{outline:2px solid #86daca}input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none}section,details,.panel{background:#14323ceb;border:1px solid #35545a;border-radius:12px;padding:18px;margin-bottom:14px;min-width:0}details{background:#102c35}summary{font-size:16px;color:#f6dfb3}details[open]>summary{margin-bottom:14px}.grid,.two,.stats,.four{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:1.02fr repeat(3,minmax(0,1fr))}.stat{padding:14px 10px}.line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 7px;background:#0a202965;margin-top:4px;color:#c8e4e0;min-height:37px}.line input{width:46%;text-align:right;border-color:transparent;background:#a0ded708;color:#a4ede2;padding:3px;margin:0}.line input:hover{border-color:#7cc6be}.line span{font-size:13px}.line em{display:block;color:#ffd895;font-size:12px;font-style:normal}.sub{padding:11px 13px;border-radius:8px;background:#0a242e;color:#a3dcd1;font-size:14px;margin:10px 0}.metric{background:#0a242ebf;padding:14px;border-radius:9px}.metric b{display:block;margin-top:5px;overflow-wrap:anywhere}.report{background:radial-gradient(ellipse at center,#66563d61,transparent 58%),linear-gradient(140deg,#173c48,#102333);border:1px solid #617176}.hero{display:flex;justify-content:space-evenly;align-items:center;gap:8px;flex-wrap:wrap;text-align:center;margin:22px 0}.hero b{font-size:clamp(32px,4vw,50px);text-shadow:0 0 25px #ffe2886b}.ring{display:grid;place-items:center;width:98px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#f5d081 var(--p),#39505a 0)}.ring div{background:#14313b;border-radius:50%;width:90%;height:90%;display:grid;place-content:center;font-size:19px}.entry{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;align-items:center;gap:6px;padding:8px;border-bottom:1px solid #31525b;text-align:right}.entry>:first-child{text-align:left;overflow-wrap:anywhere}.bar{display:block;height:4px;background:linear-gradient(90deg,#79c6b8 var(--p),#203d46 0);margin-top:4px}.mod{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:6px}.mod input,.mod select{padding:6px}.strip{padding:10px;background:#0e2833;border-radius:9px}.strip .row{margin:0}.strip details{margin:4px 0;padding:8px}.dim{opacity:.57}.wide{grid-column:1/-1}footer{padding:18px 0 55px;color:#9ab8b9;font-size:13px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}iframe{width:100%;height:83vh;border:0;border-radius:10px}#toast{color:#9de7d0}#page{overflow-wrap:anywhere}label{display:block;min-width:0}button{touch-action:manipulation}
 @media(max-width:980px){.stats,.four{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.head small{display:block;max-width:58%}}
-@media(max-width:600px){nav{gap:0;padding:0}nav button{font-size:13px;padding:12px 6px}h1{font-size:24px}.head{padding-block:16px}.stats{grid-template-columns:1fr;gap:0}.gear{grid-template-columns:repeat(4,43px);gap:19px;margin:21px auto}.gear button{height:42px;width:42px}section,details,.panel{padding:12px}.grid{grid-template-columns:1fr 1fr;gap:8px}.hero{display:grid;grid-template-columns:1fr 1fr;justify-items:center}.hero .center{grid-column:1/-1;grid-row:1}.hero .last{grid-column:1/-1}.ring{width:84px}.ring div{font-size:15px;white-space:nowrap}.entry{font-size:13px;padding:8px 0;grid-template-columns:1.2fr .93fr 1fr 1fr}.metric{padding:10px}.metric b{font-size:21px}.tools button{font-size:13px}header svg{opacity:.7}.stat{padding:12px}.line input{width:42%}}
+@media(max-width:600px){nav{gap:0;padding:0}nav button{font-size:13px;padding:12px 6px}h1{font-size:24px}.head{padding-block:16px}.stats{grid-template-columns:1fr;gap:0}section,details,.panel{padding:12px}.grid{grid-template-columns:1fr 1fr;gap:8px}.hero{display:grid;grid-template-columns:1fr 1fr;justify-items:center}.hero .center{grid-column:1/-1;grid-row:1}.hero .last{grid-column:1/-1}.ring{width:84px}.ring div{font-size:15px;white-space:nowrap}.entry{font-size:13px;padding:8px 0;grid-template-columns:1.2fr .93fr 1fr 1fr}.metric{padding:10px}.metric b{font-size:21px}.tools button{font-size:13px}header svg{opacity:.7}.stat{padding:12px}.line input{width:42%}}
  .raidRow{grid-template-columns:minmax(0,1fr) .45fr .85fr .56fr;font-variant-numeric:tabular-nums}
 .raidRow>*{overflow-wrap:anywhere}.raidHead{background:#0c232e;color:#a5d6d4}.raidTitle select{width:auto;max-width:100%}
 @media(max-width:600px){.raidRow{grid-template-columns:minmax(0,1fr) 40px 78px 56px;gap:4px}}
+.line output{color:#a4ede2;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}.baseNote{border-left:3px solid #d6b471;padding:7px 12px;background:#183b41;color:#d6ebe5}.strip>button{margin:6px 6px 0 0}
+ .stats{grid-template-columns:minmax(0,1.16fr) repeat(3,minmax(0,1fr))}
+.armory{background:radial-gradient(ellipse at 58% 38%,#38615d70,transparent 55%),linear-gradient(155deg,#18363ed9,#091b26e6);padding:14px 12px}
+.schoolSwitch{display:flex;align-items:center;gap:12px;color:#a1e8de;padding:0 12px;background:linear-gradient(90deg,#32636580,#193c4933);border-bottom:1px solid #4c7879}.schoolSwitch select{flex:1;background:transparent;border:0;font-size:20px;font-weight:600;cursor:pointer;letter-spacing:3px;margin:0}.schoolSwitch select option{background:#112d38}.score{display:flex;gap:12px;align-items:center;justify-content:center;color:#b9d6dc;background:linear-gradient(90deg,transparent,#37596670,transparent);margin:10px 0}
+.score b{font-size:32px;font-weight:400;color:#e0f5f8;letter-spacing:1px}
+.gear{width:min(100%,268px);aspect-ratio:6/10;position:relative;margin:14px auto 0;isolation:isolate}
+.gear:before{content:attr(data-school);position:absolute;top:42%;left:0;color:#afd7cf35;font:italic bold 32px serif;transform:rotate(22deg);letter-spacing:-6px}
+.gear button{position:absolute;left:var(--x);top:var(--y);width:21.35%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border-radius:1px;background:linear-gradient(135deg,#15222a,#08151edd 60%,#20343c);border:1px solid #547079;box-shadow:inset 0 0 14px #0006,0 0 0 2px #0c202680;padding:0;color:#889fa3;display:grid;place-items:center}
+.gear button.weapon{width:44.6%;border:2px solid #e0eff0;box-shadow:0 0 7px #bceafa94,inset 0 0 14px #8bc1c951}
+.gear button.on{color:#fff0bc;background:linear-gradient(135deg,#251631,#4b3059 58%,#a460b5);border-color:#d7a0e8}
+.gear button:hover,.gear button:focus-visible{color:#fff2c8;border-color:#ffdc8d;box-shadow:0 0 12px #edcc8280;z-index:2}
+.gear svg{width:79%;height:79%;transform:rotate(-45deg);filter:drop-shadow(1px 2px 2px #0008)}
+.armory p{text-align:center;font-size:13px}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.gear{max-width:238px}}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -38,40 +53,46 @@ const notes={夢燼千一:'擊殺後縮短夢隱冷卻，短暫減傷。',龍泉
 const split=s=>s.split(' '),opt=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')
 const roster=Object.entries(traits).flatMap(([g,s])=>split(s).map(name=>({name,g})))
 const db=[]
-function add(type,names,note){names.split(' ').forEach(n=>db.push([type,n,note]))}
-add('內功','逢虛','六枚萬能元素優先補高階周天。提高傷害與治療，戰鬥時再增加攻擊及元素攻擊。')
-add('內功','熔甲','依套路走元素傷害與忽抗，或內外功傷害與破防。兩條路線擇一計入。')
-add('內功','破霄摧星','稀有。施放技能有機會強化會心並追加最多四次傷害，靈韻可延長時間及增加次數。')
-add('內功','蕩江鬥','至多開啟兩種周天時，依主元素強化會傷、流派傷害、治療、攻擊或減傷。')
-add('內功','破戟 嘯淩雲 珠明','新增普通內功。效果與數值待遊戲內百科核對。')
-add('內功','貫山月 汲川 梵鈴訣','攻略提及，特性與數值待台服實測。')
-add('裝備','巫陵·淩淵溯潮槍 千弈·連橫同契珞 藍無意·風月盡歡顏','通用獨珍。請比對穿戴前後的面板差值。')
-add('裝備','鳴鑼瑞獅·繡眼金睛 朱顏·卻火神翎','副本獨珍。僅在副本生效的增益勿計入幫戰。')
-add('裝備','無常·亦有道 孟別緒·寄音離弦帶','競技獨珍。常駐與觸發後的數值可分別放入兩套方案。')
-add('周天','金周天','三級增益期間可觸發三次額外 65% 會傷，勿直接當常駐。')
-add('周天','木周天','一級提高流派技能傷害，二級調整真實傷害上限並追加對怪傷害。')
-add('周天','水周天','三級延長增益時間，治療收益不列入攻擊試算。')
-add('周天','火周天','一級加首領克制，三級有常駐傷害及治療加成，戰鬥越久另有增益。')
-add('周天','土周天','三級增加常駐防禦和全技能減免，受到攻擊另有增益。')
-add('打造','青刃掠森','武器。提高全元素攻擊與首領克制，對怪物可觸發木傷害。')
-add('打造','層巒蘊力','武器。每五秒蓄一層，上限四層，攻擊消耗蓄力追加土傷並提升攻擊與克制。')
-add('打造','倚嶽擎虹','武器。強化技能可增益附近隊友及自己，附近無隊友時自身收益加倍。')
-add('打造','疊瑛償露','護腕／甲胄。增加防禦，每五秒累積一次受重擊回血機會，最多兩次。')
-add('打造','逐潮凝鎧','護腕／甲胄。受擊產生護盾，護盾消失時依剩餘時間增加技能減免。')
-add('打造','承念抵厄','護腕／甲胄。提供減傷，戰鬥中每六秒隨機增加防禦或全元素抗性，也可能同時增加。')
-add('特質','弈策制變','將部分溢出命中或低收益會心轉為攻擊或元素攻擊。請使用轉換後面板。')
-add('特質','雲中夢隱','江湖特質，取代縹緲訣。實際加成待核對。')
-add('其他','赤霄熔金','六部位依序提升打造基礎屬性，每個部位一次，限本賽季。')
-add('其他','戒指玉魄','四孔的力量或氣海加成提高。請填轉換後的攻擊。')
-add('其他','清溪·熔金砂','新賽年強化材料。套裝與部位加成依強化後面板計入。')
-for(const {name,g} of roster)if(!db.some(x=>x[1]===name))add('特質',name,g+' · '+(notes[name]||'名稱索引，版本與適用條件請核對遊戲說明。'))
-for(const [g,names] of Object.entries(book))add('技能',names,g+' · 技能或分支，請依遊戲說明設定數值。')
+function catalogue(type,names,note){names.split(' ').forEach(n=>db.push([type,n,note]))}
+catalogue('內功','逢虛','六枚萬能元素優先補高階周天。提高傷害與治療，戰鬥時再增加攻擊及元素攻擊。')
+catalogue('內功','熔甲','依套路走元素傷害與忽抗，或內外功傷害與破防。兩條路線擇一計入。')
+catalogue('內功','破霄摧星','稀有。施放技能有機會強化會心並追加最多四次傷害，靈韻可延長時間及增加次數。')
+catalogue('內功','蕩江鬥','至多開啟兩種周天時，依主元素強化會傷、流派傷害、治療、攻擊或減傷。')
+catalogue('內功','破戟 嘯淩雲 珠明','新增普通內功。效果與數值待遊戲內百科核對。')
+catalogue('內功','貫山月 汲川 梵鈴訣','攻略提及，特性與數值待台服實測。')
+catalogue('裝備','巫陵·淩淵溯潮槍 千弈·連橫同契珞 藍無意·風月盡歡顏','通用獨珍。請比對穿戴前後的面板差值。')
+catalogue('裝備','鳴鑼瑞獅·繡眼金睛 朱顏·卻火神翎','副本獨珍。僅在副本生效的增益勿計入幫戰。')
+catalogue('裝備','無常·亦有道 孟別緒·寄音離弦帶','競技獨珍。常駐與觸發後的數值可分別放入兩套方案。')
+catalogue('周天','金周天','三級增益期間可觸發三次額外 65% 會傷，勿直接當常駐。')
+catalogue('周天','木周天','一級提高流派技能傷害，二級調整真實傷害上限並追加對怪傷害。')
+catalogue('周天','水周天','三級延長增益時間，治療收益不列入攻擊試算。')
+catalogue('周天','火周天','一級加首領克制，三級有常駐傷害及治療加成，戰鬥越久另有增益。')
+catalogue('周天','土周天','三級增加常駐防禦和全技能減免，受到攻擊另有增益。')
+catalogue('打造','青刃掠森','武器。提高全元素攻擊與首領克制，對怪物可觸發木傷害。')
+catalogue('打造','層巒蘊力','武器。每五秒蓄一層，上限四層，攻擊消耗蓄力追加土傷並提升攻擊與克制。')
+catalogue('打造','倚嶽擎虹','武器。強化技能可增益附近隊友及自己，附近無隊友時自身收益加倍。')
+catalogue('打造','疊瑛償露','護腕／甲胄。增加防禦，每五秒累積一次受重擊回血機會，最多兩次。')
+catalogue('打造','逐潮凝鎧','護腕／甲胄。受擊產生護盾，護盾消失時依剩餘時間增加技能減免。')
+catalogue('打造','承念抵厄','護腕／甲胄。提供減傷，戰鬥中每六秒隨機增加防禦或全元素抗性，也可能同時增加。')
+catalogue('特質','弈策制變','將部分溢出命中或低收益會心轉為攻擊或元素攻擊。請使用轉換後面板。')
+catalogue('特質','雲中夢隱','江湖特質，取代縹緲訣。實際加成待核對。')
+catalogue('其他','赤霄熔金','六部位依序提升打造基礎屬性，每個部位一次，限本賽季。')
+catalogue('其他','戒指玉魄','四孔的力量或氣海加成提高。請填轉換後的攻擊。')
+catalogue('其他','清溪·熔金砂','新賽年強化材料。套裝與部位加成依強化後面板計入。')
+for(const {name,g} of roster)if(!db.some(x=>x[1]===name))catalogue('特質',name,g+' · '+(notes[name]||'名稱索引，版本與適用條件請核對遊戲說明。'))
+for(const [g,names] of Object.entries(book))catalogue('技能',names,g+' · 技能或分支，請依遊戲說明設定數值。')
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=x=>Number.isFinite(x)?Math.round(x).toLocaleString('zh-TW'):'—',pct=x=>Number.isFinite(x)?(x*100).toFixed(2)+'%':'—',gain=(a,b)=>b?(a>b?'+':'')+pct(a/b-1):'—',cap=x=>Math.min(1,Math.max(0,x)),sum=arr=>arr.reduce((a,b)=>a+b,0)
 const base={氣血上限:997143,力量:1258,氣海:317,根骨:360,身法:1323,耐力:872,移動速度:6,輕功:108,幸運:20,武蘊等級:89,武蘊階段:3,總評:887807,副本進攻能力:508438}
 const atk={最小攻擊:25538,最大攻擊:29361,命中:10892,會心:17620,'會心傷害%':150,破盾:60,元素攻擊:12693,控制增強:0,流派克制:1034,'流派克制%':4,怪物克制:20284,'怪物克制%':39,首領克制:40568,技巧克制:2709,忽視元素抗性:5554,破防:23093,技能增強:0,'技能增強%':2,'增傷%':0}
 const def={防禦:31436,格擋:8356,會心抗性:8468,'會心防禦%':0,氣盾:120,元素抗性:7539,控制抗性:0,流派抵禦:902,'流派抵禦%':0,怪物抵禦:2080,'怪物抵禦%':0,'傷害減免%':4,技能減免:0,'技能減免%':0,'技能傷害減免%':0,外功防禦:30295,內功防禦:32577,外功格擋:7990,內功格擋:8722,抗外會心:8710,抗內會心:8226}
 const sample={...base,...atk,...def},dummy={名稱:'團本木樁，淨土',防禦:50365,格擋:9792,會心抗性:9792,抵禦:47548,元素抗性:9792}
-const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊',...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','力量','氣海','身法','根骨','耐力','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
+// 圖 5 的傷害換算仍使用原本的滿裝 sample，角色基值獨立保存。
+const naked=Object.freeze({...Object.fromEntries(Object.keys(sample).map(k=>[k,0])),
+ 氣血上限:11228,力量:90,氣海:90,根骨:93,身法:93,耐力:91,移動速度:6,輕功:108,幸運:20,武蘊等級:89,武蘊階段:3,總評:44797,副本進攻能力:3440,
+ 最小攻擊:386,最大攻擊:526,命中:101,會心:600,'會心傷害%':150,破盾:60,元素攻擊:50,破防:180,
+ 防禦:666,格擋:77,會心抗性:142,氣盾:120,元素抗性:40,外功防禦:666,內功防禦:666,外功格擋:77,內功格擋:77,抗外會心:142,抗內會心:142})
+const equipped=x=>!!x.name.trim()&&!x.off
+const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊',...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
 const gem=name=>({...item(name),lv:25,lines:split('氣血上限 攻擊 會心 破防 元素攻擊 防禦 格擋 會心抗性').map(mod)})
 const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂滅',20,319.22],['百裂千擊',146,272.94],['燼海焚蓮',9,197.75],['一夢千一',109,154.01],['碧血丹青',17,141.61],['尺斷驚濤',10,131.53],['內功·灼鋒淨域',117,81.95],['一夢千一·斬滅',415,81.15]]
@@ -79,14 +100,19 @@ ref.push(['其餘傷害',1,+(2560.08-sum(ref.map(r=>r[2]))).toFixed(2)])
 const move=(name='普通攻擊',count=0,total=0)=>({name,count,original:name,baseCount:count,ref:total,mode:total?'圖 5 參照':'手填倍率',rate:total?0:100,flat:0,elem:total?0:100,hits:1,kind:'自身'})
 const timing={interval:0,first:0,hpWhen:'停用',hpLimit:30,hpBonus:0}
 function migrate(x){
- x.hero.skills=x.hero.skills.map(m=>({...timing,...m}))
+ if(!x.hero.locked){
+  for(const items of Object.values(x.hero.load))for(const v of items)if(!v.name.trim()&&(v.mods.length||v.gem))v.name=v.gem?.name||'自訂配置'
+ }
+ x.hero.stats={...naked}
+ x.hero.locked=true
+ x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return x
 }
-const template=()=>ref.map(r=>({...timing,...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({job:'碎夢',stats:{...sample},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({job:'碎夢',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>({version:3,hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,每力量攻擊:0,每氣海攻擊:0,每根骨氣血:0,每身法會心:0,每耐力防禦:0,競技倍率:100}})
 let d=fresh(),tab=0,mode='詳細屬性',baked=false
 const key='tide-character-3'
-try{let data=JSON.parse(localStorage.getItem(key));if(data?.version===3)d=migrate(data)}catch{}
+try{let data=JSON.parse(localStorage.getItem(key));if(data?.version===3){if(!data.hero.locked&&!localStorage.getItem(key+'-before-lock'))localStorage.setItem(key+'-before-lock',JSON.stringify(data));d=migrate(data)}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(d));$('toast').textContent='已儲存於本機'}catch{$('toast').textContent='無法儲存，請匯出備份'}}
 const path=(p,o=d)=>p.split('.').reduce((a,k)=>a[k],o)
 function put(p,v){let a=p.split('.'),k=a.pop();(a.length?path(a.join('.')):d)[k]=v}
@@ -101,13 +127,17 @@ function add(s,k,v){if(k==='攻擊'){s.最小攻擊+=v;s.最大攻擊+=v}else{if
 function apply(s,mods){for(let m of mods)add(s,m.key,m.val)}
 function active(g){return 3+Math.floor(g.lv/5)}
 function total(who='hero',g=null){
- let a=d[who],s={...a.stats},z=d.calc
- for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
+ let a=d[who],origin=who==='hero'?naked:a.stats,s={...origin},z=d.calc
+ if(who==='hero')for(const skill of a.skills)if(skill.name.trim())apply(s,skill.mods)
+ for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
  if(g){apply(s,g.mods);apply(s,g.lines.slice(0,active(g)))}
  if(a.points)for(let k in a.points)add(s,k,a.points[k])
- const delta=k=>(s[k]||0)-(a.stats[k]||0)
+ const delta=k=>(s[k]||0)-(origin[k]||0)
  add(s,'攻擊',delta('力量')*z.每力量攻擊+delta('氣海')*z.每氣海攻擊)
  add(s,'氣血上限',delta('根骨')*z.每根骨氣血);add(s,'會心',delta('身法')*z.每身法會心);add(s,'防禦',delta('耐力')*z.每耐力防禦)
+ if(who==='hero')for(const [k,x,y] of [['防禦','外功防禦','內功防禦'],['格擋','外功格擋','內功格擋'],['會心抗性','抗外會心','抗內會心']]){
+  s[x]+=delta(k);s[y]+=delta(k)
+ }
  if(who==='enemy'){add(s,'傷害減免%',a.額外減傷);add(s,'元素抗性',a.額外元素抗性);add(s,'會心抗性',a.額外會心抗性)}
  return s
 }
@@ -144,21 +174,40 @@ function mods(p){
 }
 function loadout(w,t){
  let p=w+'.load.'+t
- let rows=path(p).map((x,i)=>{let q=p+'.'+i,n=t==='裝備'?slots[i]:t+' '+(i+1)
- return '<div class="strip" id="slot'+w+t+i+'">'+field(q+'.name',n,t+'庫','placeholder="選擇或自行輸入"')+(x.gem?'<p>'+x.gem.lv+' 級 · '+active(x.gem)+' 條副詞條已套用</p>'+btn('解除副詞條','detach:'+q):'')+fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)+ '</div>'}).join('')
- return fold(t+(t==='裝備'?'欄':'')+'　·　'+path(p).length+' 格','<p>名稱供記錄。只填尚未計入面板的差值；已裝備的效果請勿重複加計。</p><div class="two">'+rows+'</div>'+(t==='特質'||t==='武蘊'?btn('＋ 新增欄位','item:'+p):''),w+t)
+ let rows=path(p).map((x,i)=>{let q=p+'.'+i,n=t==='裝備'?slots[i]:(t==='武蘊'?'武韻':t)+' '+(i+1)
+ return '<div class="strip" id="slot'+w+t+i+'">'+field(q+'.name',n,t+'庫','placeholder="選擇或自行輸入"')+(w==='hero'&&x.name.trim()?btn(x.off?'重新套用':'卸下','toggle:'+q)+(x.off?'　<small>未套用</small>':''):'')+(x.gem?'<p>'+x.gem.lv+' 級 · '+active(x.gem)+' 條副詞條</p>'+btn('解除副詞條','detach:'+q):'')+fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)+ '</div>'}).join('')
+ return fold((t==='武蘊'?'武韻':t)+(t==='裝備'?'欄':'')+'　·　'+path(p).length+' 格','<p>'+(w==='hero'?'選擇或填寫名稱，再於「屬性變化」填入實際詞條。卸下會保留詞條，清空名稱即停止套用。換名稱時請核對本格詞條。':'只填尚未計入面板的差值。')+'</p><div class="two">'+rows+'</div>'+(t==='特質'||t==='武蘊'?btn('＋ 新增欄位','item:'+p):''),w+t)
 }
 function statPanel(title,keys){
- return '<section class="stat"><h3>'+title+'</h3>'+keys.map(k=>'<label class="line"><span>'+k+'<em data-net="'+k+'"></em></span>'+field('hero.stats.'+k)+'</label>').join('')+'</section>'
+ return '<section class="stat"><h3>'+title+'</h3>'+keys.map(k=>'<div class="line"><span>'+k.replace('武蘊','武韻')+'<em data-net="'+k+'"></em></span><output data-stat="'+k+'"></output></div>').join('')+'</section>'
+}
+const slotLayout=[
+ [3,1,'M9 23Q10 10 22 9L24 4 27 9Q39 11 39 23L44 27 35 29 34 39 27 43 27 26 21 26 21 43 14 39 13 29 4 27Z M13 22H35L24 18Z'],
+ [4,2,'M8 13L16 5 24 10 11 23 5 18Z M14 25L26 13 43 30 30 43Z M20 25L30 35 35 30 25 20Z'],
+ [2,2,'M11 16L21 6 32 10 37 17 34 36 31 36 29 22 27 41 23 41 21 23 19 39 16 39 15 22 12 34 9 33Z M15 16L24 20 31 15 22 10Z'],
+ [3,3,'M16 5L24 12 32 5 41 10 46 27 38 30 34 19 38 41 27 43 24 25 21 43 10 41 14 19 10 30 2 27 7 10Z M14 22H34V25H14Z M23 15L28 20 32 9Z'],
+ [1,3,'M3 13L20 17 28 17 45 13 42 24 29 24 39 36 34 39 25 25 20 43 15 41 19 24 6 24Z M19 17L24 23 29 17Z'],
+ [2,4,'M9 6H24L21 24 16 29 2 29 2 24 10 19Z M27 12H43L39 35 42 39 35 42 17 42 15 37 28 30Z'],
+ [4,5,'M14 30L35 6 46 2 42 13 18 34Z M18 30L41 7 21 30Z M7 26L22 41 19 43 14 37 6 45 3 42 11 34 5 29Z'],
+ [3,9,'M8 8Q23 3 40 9L34 21 25 29 29 36 24 44 19 36 23 29 13 21Z M11 10L15 19 24 26 32 19 37 11Q24 7 11 10Z'],
+ [1,7,'M10 11L20 6 28 15 19 23Z M23 6Q48 14 38 34L25 44 13 41 8 33 16 36Q29 38 32 23Z M8 15L15 24 9 30 4 24Z'],
+ [3,7,'M10 11L20 6 28 15 19 23Z M23 6Q48 14 38 34L25 44 13 41 8 33 16 36Q29 38 32 23Z M8 15L15 24 9 30 4 24Z'],
+ ...[6,8].map(y=>[2,y,'M5 25A19 12 0 1 0 43 25A19 12 0 1 0 5 25 M10 24A14 8 0 1 1 38 24A14 8 0 1 1 10 24 M29 13L35 5 43 11 38 17Z'])
+]
+function diamonds(){
+ return '<div class="gear" data-school="'+esc(d.hero.job)+'">'+slotLayout.map(([x,y,shape],i)=>{
+  const item=d.hero.load.裝備[i],label=slots[i]+' · '+(equipped(item)?item.name:'未裝備')
+  return '<button data-act="slot:'+i+'" style="--x:'+x*100/6+'%;--y:'+y*10+'%" title="'+esc(label)+'" aria-label="'+esc(label)+'" class="'+(i===6?'weapon ':'')+(equipped(item)?'on':'')+'"><svg aria-hidden="true" viewBox="0 0 48 48"><path fill-rule="evenodd" fill="currentColor" d="'+shape+'"/></svg></button>'
+ }).join('')+'</div>'
 }
 function home(){
  let detail=mode==='詳細屬性'
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['詳細屬性','內外功明細'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><div class="stats"><section><h3>◆　'+esc(d.hero.job)+'</h3><small>總評　</small><b id="rating"></b><div class="gear">'+slots.map((n,i)=>'<button data-act="slot:'+i+'" title="'+esc(d.hero.load.裝備[i].name||n)+'" class="'+(d.hero.load.裝備[i].name?'on':'')+'"><span>'+n.replace('手鐲','鐲').replace('戒指','戒')+'</span></button>').join('')+'</div><p>點選菱形可前往裝備欄。</p><div id="homeTotal"></div></section>'+statPanel('◇　基礎',Object.keys(base))+statPanel('⚔　攻擊',detail?Object.keys(atk):split('最小攻擊 最大攻擊 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制'))+statPanel('♢　防禦',detail?Object.keys(def).slice(0,15):[...Object.keys(def).slice(15),'元素抗性','流派抵禦'])+'</div><p>輸入目前面板，金字為加總後數值。內外功明細供核對，試算採詳細屬性的防禦、格擋和會心抗性。評分只供記錄。</p><section id="job"><h2>角色養成</h2><div class="grid">'+field('hero.job','職業',schools)+'<div><small>技能組</small><br>'+btn('改用本職技能組','class')+'</div></div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+fold('修行配點　·　額外點數',group('hero.points',Object.keys(d.hero.points))+'<p>配點會加到基礎五維。請在下方填入每點轉換值，未確認者預設為 0。</p>'+group('calc',Object.keys(d.calc).slice(6,11)),'points')+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['詳細屬性','內外功明細'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(d.hero.job==='碎夢'?'碎夢空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p><div id="homeTotal"></div></section>'+statPanel('◇　基礎',Object.keys(base))+statPanel('⚔　攻擊',detail?Object.keys(atk):split('外功攻擊 最小攻擊 最大攻擊 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制'))+statPanel('♢　防禦',detail?Object.keys(def).slice(0,15):[...Object.keys(def).slice(15),'元素抗性','流派抵禦'])+'</div><p>總評和副本進攻能力只加計已填的評分詞條。五維轉換係數可在修行配點設定。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+fold('修行配點　·　額外點數',group('hero.points',Object.keys(d.hero.points))+'<p>配點會加到基礎五維。請在下方填入每點轉換值，未確認者預設為 0。</p>'+group('calc',Object.keys(d.calc).slice(6,11)),'points')+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
  let p='hero.skills.'+i
- return '<div class="strip"><div class="row"><strong>第 '+(i+1)+' 項</strong>'+btn('移除','rm:'+i)+'</div><div class="two">'+field(p+'.name','技能名稱','技能庫')+field(p+'.count','手填次數')+field(p+'.kind','歸類',['自身','輔助'])+field(p+'.mode','計算方式',m.ref?['圖 5 參照','手填倍率']:['手填倍率'])+'</div>'+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+(m.baseCount||1)+'</small>':params(p))+conditions(p,i)+'</div>'}).join('')+'</div><div class="tabs">'+btn('＋ 新增技能','addSkill')+btn('載入圖 5 碎夢範例','template')+btn('改用本職技能組','class')+'</div>'
+ return '<div class="strip"><div class="row"><strong>第 '+(i+1)+' 項</strong>'+btn('移除','rm:'+i)+'</div><div class="two">'+field(p+'.name','技能名稱','技能庫')+field(p+'.count','手填次數')+field(p+'.kind','歸類',['自身','輔助'])+field(p+'.mode','計算方式',m.ref?['圖 5 參照','手填倍率']:['手填倍率'])+'</div>'+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+(m.baseCount||1)+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i)+'</div>'}).join('')+'</div><div class="tabs">'+btn('＋ 新增技能','addSkill')+btn('載入圖 5 碎夢範例','template')+btn('改用本職技能組','class')+'</div>'
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
 function settings(){return fold('試算公式與可調參數','<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>物理段使用平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，轉換係數請在首頁修行配點填入。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
@@ -227,7 +276,13 @@ function refresh(){
  if(tab===0){
  $('rating').textContent=fmt(a.總評)
  $('homeTotal').innerHTML=['氣血上限','平均攻擊','破防','會心','元素攻擊','防禦'].map(k=>'<div class="line"><span>'+k+'</span><strong>'+fmt(k==='平均攻擊'?(a.最小攻擊+a.最大攻擊)/2:a[k])+'</strong></div>').join('')
- document.querySelectorAll('[data-net]').forEach(el=>{let k=el.dataset.net;el.textContent=a[k]!==d.hero.stats[k]?'合計 '+Number(a[k].toFixed(2)):''})
+ const value=(o,k)=>k==='外功攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
+ const number=(x,k)=>x.toLocaleString('zh-TW',{minimumFractionDigits:k==='移動速度'?1:0,maximumFractionDigits:3})+(k.endsWith('%')?'%':'')
+ document.querySelectorAll('[data-stat]').forEach(el=>{
+  let k=el.dataset.stat,v=value(a,k),diff=v-value(naked,k)
+  el.textContent=number(v,k)
+  el.previousElementSibling.querySelector('em').textContent=diff?(diff>0?'+':'')+number(diff,k):''
+ })
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
 }
 function ensureDuel(){
@@ -248,7 +303,7 @@ function resetChoice(){d.choice=0;d.group=d.hero.skills.length?'攜帶技能':d.
 function update(e){
  let el=e.target,p=el.dataset.path
  if(el.id==='chosen'){d.choice=+el.value;render();save();return}
- if(!p)return
+ if(!p||p.startsWith("hero.stats."))return
  let value=el.value
  if(p.startsWith('hero.load.內功.')&&p.endsWith('.name')&&e.type==='change'){let x=path(p.slice(0,-5));if(x.gem&&x.gem.name!==value){delete x.gem;put(p,value);render();save();return}}
  if(typeof path(p)==='number'){
@@ -269,7 +324,8 @@ function update(e){
  if(p.startsWith('duel.')&&p!=='duel.name')d.manual['m:'+d.duel.name]={...d.duel}
  if(p.startsWith('hero.skills.')&&p.endsWith('.name')&&e.type==='change'){let m=path(p.slice(0,-5));if(m.name!==m.original&&m.ref){m.mode='手填倍率';m.ref=0;m.rate=100;m.elem=100;render()}}
  if(p.startsWith('hero.skills.')&&d.group==='攜帶技能'&&selected().mode==='手填倍率'&&!d.manual['m:'+selected().name]){let m=selected();Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:m.flat,hits:m.hits,name:m.name})}
- if(el.tagName==='SELECT'||p==='hero.job')render();else refresh()
+ if(p.startsWith('hero.load.')&&p.endsWith('.name')&&e.type==='change'){path(p.slice(0,-5)).off=false;render()}
+ else if(el.tagName==='SELECT'||p==='hero.job')render();else refresh()
  save()
 }
 $('page').oninput=e=>{if(e.target.tagName==='INPUT')update(e)}
@@ -286,12 +342,13 @@ document.onclick=e=>{
  if(act==='plus')path(k).push(mod())
  if(act==='drop')path(k).splice(+j,1)
  if(act==='item')path(k).push(item())
+ if(act==='toggle'){let v=path(k);v.off=!v.off}
  if(act==='detach')delete path(k).gem
  if(act==='rm'){if(d.hero.skills.length===1)return alert('請至少保留一項技能。');d.hero.skills.splice(i,1);resetChoice()}
- if(act==='addSkill')d.hero.skills.push({...timing,...move('普通攻擊',1)})
+ if(act==='addSkill')d.hero.skills.push({...timing,mods:[],...move('普通攻擊',1)})
  if(act==='template'||act==='class'){
  if(!confirm('取代目前攜帶技能與次數？'))return
- d.hero.skills=act==='template'?template():split(book[d.hero.job]).slice(0,5).map(n=>({...timing,...move(n,1)}));resetChoice()
+ d.hero.skills=act==='template'?template():split(book[d.hero.job]).slice(0,5).map(n=>({...timing,mods:[],...move(n,1)}));resetChoice()
  }
  if(act==='equip'){
  if(d.replace==='額外加入')return alert('請先在上方指定要替換的首頁內功格。')
@@ -313,6 +370,7 @@ function safe(x,model){
  if(typeof model!=='object')return x
  let out={}
  for(let k of Object.keys(model))out[k]=safe(x[k],model[k])
+ if(model.mods&&x.off===true)out.off=true
  if(model.mods&&x.gem)out.gem=safe(x.gem,gem(''))
  if('key' in model&&!aff.includes(out.key))throw Error()
  if('lines' in model&&(out.lines.length!==8||out.lines[0].key!=='氣血上限'||!Number.isInteger(out.lv)||out.lv<1||out.lv>25))throw Error()
