@@ -118,6 +118,7 @@ const naked=Object.freeze({...Object.fromEntries(Object.keys(sample).map(k=>[k,0
  防禦:666,格擋:77,會心抗性:142,氣盾:120,元素抗性:40,外功防禦:666,內功防禦:666,外功格擋:77,內功格擋:77,抗外會心:142,抗內會心:142})
 const schoolBases=Object.freeze({
  碎夢:naked,
+ 血河:Object.freeze({...naked,總評:44512,副本進攻能力:3289,氣血上限:20728,會心:188,首領克制:680}),
  玄機:Object.freeze({...naked,武蘊階段:4,總評:44562,耐力:92,命中:480,會心:194,
   防禦:672,外功防禦:672,內功防禦:672,會心抗性:143,抗外會心:143,抗內會心:143,
   '技能增強%':2,副本進攻能力:3448})
@@ -260,9 +261,11 @@ function overview(){
  }
  return '<section class="brief">'+block('基礎','氣血上限 力量 氣海 根骨 身法 耐力')+block(attack,attack+' 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制')+block('防禦','外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦')+'</section>'
 }
+const bloodKnown=split('總評 副本進攻能力 氣血上限 力量 氣海 根骨 身法 耐力 武蘊等級 武蘊階段 外功攻擊 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制 外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦 防禦 格擋 會心抗性 氣血回復')
+function provisional(job,k){return job==='血河'&&!bloodKnown.includes(k)}
 function home(){
  let detail=mode==='詳細屬性'
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?esc(d.hero.job)+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...Object.keys(base),'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與進攻能力只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?esc(d.hero.job)+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+(d.hero.job==='血河'?'　｜　外功攻擊 456，攻擊範圍等未確認項目暫用碎夢數值，詳見「詳細屬性」中的 ＊。':'')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...Object.keys(base),'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與進攻能力只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -344,6 +347,7 @@ function refresh(){
  document.querySelectorAll('[data-stat]').forEach(el=>{
   let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
   el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
+  if(provisional(d.hero.job,k)){el.textContent+=' ＊';el.title='暫用碎夢基礎值'}
   el.previousElementSibling.querySelector('em').textContent=diff?(diff>0?'+':'')+number(diff,k):''
  })
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
