@@ -110,7 +110,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .shopCard .jadeRow input{text-align:left}
 .jadeRow small{grid-column:2/-1;color:#9acbc3;overflow-wrap:anywhere}
 .jadeRow small:empty{display:none}
-.jadeSet{border-top:1px solid #36565d;margin-top:12px;padding-top:10px;color:#efce92;font-size:13px;overflow-wrap:anywhere}
+.jadeSpecial{margin-top:14px;padding:9px;border:1px solid #8a739f;border-radius:9px;background:#322841;color:#efdafa}.jadeSpecial .jadeRow{margin-top:5px}.jadeSet{white-space:pre-line;line-height:1.75;border-top:1px solid #36565d;margin-top:12px;padding-top:10px;color:#efce92;font-size:13px;overflow-wrap:anywhere}
 .jadeEdit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));align-items:end;gap:8px}
 .jadeEdit label{display:block}
 .jadeRecord{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;overflow-wrap:anywhere;border-bottom:1px solid #36565d;padding:6px 0}
@@ -241,7 +241,26 @@ const jadeSource=[
  ['丹霞玉',3,['命中',69,19],['格擋',69,19]],
  ['藏鋒玉玦',1,null,['元素抗性',31,37,{1:31,3:105}]]
 ]
-const jadeValues=[],jadeSets=[]
+const jadeValues=[],windJade='臨風青玉'
+const windSlot=i=>i===3||i===6
+const specialHole=(i,j)=>windSlot(i)&&j===5
+const jadeSets=[]
+function soul(slot,title,names,stats,seen,extra=false,partial=false){
+ jadeSets.push({slot,title,names:split(names),stats,seen,extra,partial})
+}
+soul(6,'梅映雪','峨眉玉 碧水玉 青嵐玉符',{攻擊:75},[3,4])
+soul(6,'寒梅映雪','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符',{攻擊:75,身法:12.5},[1,2])
+soul(6,'寒梅映雪凝','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符 藏鋒玉玦',{攻擊:75,身法:12.5,元素抗性:43},[1,2])
+soul(6,'銜煙雨',windJade,{元素攻擊:58},[3,4],true)
+soul(0,'映山影','碧水玉 紫金玉 藏鋒玉玦',{會心抗性:62},[1,2])
+soul(0,'溪映山影','碧水玉 紫金玉 藏鋒玉玦 乘風玉龍',{會心抗性:62,根骨:12.5},[1,2])
+soul(2,'觀山月','太湖玉 峨眉玉 清霜玉笏',{內功防禦:162,氣血上限:1025},[1,2])
+soul(4,'凝碧波','蒼嶺玉 紫金玉 清霜玉笏',{外功防禦:162,氣血上限:1025},[2,3])
+soul(3,'鎮嶽擎','丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860},[2,3])
+soul(3,'鎮嶽擎霄','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860,耐力:12.5},[1,2])
+soul(3,'鎮嶽擎霄漢','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符 清霜玉笏',{氣血上限:2860,耐力:12.5},[],false,true)
+soul(3,'臨風青玉專孔',windJade,{攻擊:91},[2],true)
+
 for(const [name,at,atkRow,defRow] of jadeSource){
  for(const [kind,entry] of [['攻擊',atkRow],['防禦',defRow]]){
   if(!entry)continue
@@ -276,6 +295,14 @@ function workshopData(raw){
   const stone=raw?.stones?.[i]?.[j]
   return {key:stoneKeys.includes(stone?.key)?stone.key:'空孔',val:amount(stone?.val),name:jadeName(stone?.name),level:jadeLevel(stone?.level),useOld:stone?.useOld!==false}
  })]))
+ // 舊配裝先把臨風青玉換到專孔，原第六孔的普通玉石優先移到空孔。
+ for(const i of [3,6]){
+  const a=stones[i]
+  if(a[5].name===windJade)continue
+  let j=a.findIndex(t=>t.name===windJade)
+  if(j<0&&(a[5].name||a[5].val))j=a.findIndex(t=>!t.name&&!t.val)
+  if(j>=0)[a[5],a[j]]=[a[j],a[5]]
+ }
  const stages=slots.map((_,i)=>array(6,j=>{
   const n=raw?.stages?.[i]?.[j]
   return Number.isInteger(n)&&n>=0&&n<=100&&n%10===0?n:0
@@ -757,8 +784,12 @@ function applyWorkshop(s,work){
 }
 function jadePlan(work,i){
  const stones=work.stones[i],kind=jadeType(i),mods=[]
- const rows=stones.map(stone=>{
+ const valid=[]
+ const rows=stones.map((stone,j)=>{
   const {name,level,key,val}=stone
+  if(!name&&specialHole(i,j))return val?'舊值不適用專孔，未計入':'僅限臨風青玉'
+  if(name&&specialHole(i,j)!==(name===windJade))return '舊配裝孔位不符，未計入'
+  if(name)valid.push(stone)
   if(!name){
    if(key==='空孔'||!val||!stone.useOld)return ''
    mods.push({key,val})
@@ -770,25 +801,26 @@ function jadePlan(work,i){
   mods.push(...effects.map(r=>({...r,key:jadeStat(r.key)})))
   return (local.length?'自訂 · ':'')+effects.map(r=>jadeLabel(r.key,kind)+' +'+r.val+(r.estimated?'（估）':'')).join('、')
  })
- const rules=jadeSets.filter(r=>(!r.slots||r.slots.includes(i))&&(!r.kind||r.kind===kind))
- const active=[]
+ const rules=jadeSets.filter(r=>r.slot===i).sort((a,b)=>b.names.length-a.names.length)
+ const active=[],hints=[]
+ let main=false
  for(const rule of rules){
-  const pool=stones.filter(t=>t.name).slice().sort((a,b)=>a.level-b.level)
-  const ok=rule.needs.every(([name,count,min=1])=>{
-   for(let n=0;n<count;n++){
-    const j=pool.findIndex(t=>t.name===name&&t.level>=min)
-    if(j<0)return false
-    pool.splice(j,1)
-   }
-   return true
-  })
-  if(ok){
-   const effects=rule.mods
-   active.push(rule.title+' · '+effects.map(m=>m.key+' +'+m.val).join('、'))
-   mods.push(...effects)
+  const levels=rule.names.map(n=>Math.max(0,...valid.filter(t=>t.name===n).map(t=>t.level)))
+  const missing=rule.names.filter((n,j)=>!levels[j])
+  if(missing.length){
+   if(!main&&!rule.extra)hints.push(rule.title+'　缺 '+missing.join('、'))
+   continue
   }
+  if(main&&!rule.extra)continue
+  if(!rule.extra)main=true
+  const level=Math.min(...levels)
+  const effects=Object.entries(rule.stats).map(([key,rate])=>({key,val:Math.round(rate*level)}))
+  mods.push(...effects)
+  const label=rule.title+' '+level+' 級'+(rule.seen.includes(level)?'':'（估）')
+  active.push(label+'　'+effects.map(m=>m.key+' +'+m.val).join('、')+(rule.partial?' · 第五顆額外效果待補':''))
  }
- return {rows,mods,summary:'玉石套裝 · '+(active.join(' / ')||(rules.length?'尚未湊齊':'組合待補'))}
+ return {rows,mods,active,summary:[...active,...(!main?[rules.length?'一般玉魂尚未湊齊':'玉魂組合待補']:[]),...hints.reverse()].join('\n')}
+
 }
 const shopLabel=i=>i===3?'胸甲':slots[i]
 function shopHead(i){
@@ -834,21 +866,27 @@ function workshopView(){
 }
 const jadeOptions=(items,selected)=>items.map(n=>'<option value="'+esc(n)+'" '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')
 const jadeLevels=level=>array(6,j=>'<option value="'+(j+1)+'" '+(j+1===level?'selected':'')+'>'+(j+1)+' 級</option>').join('')
+function ordinaryNames(work){
+ return unique([...jadeValues,...work.records,...Object.values(work.stones).flat()].map(r=>r.name).filter(n=>n&&n!==windJade))
+}
 function jadeNames(work){
- return unique([...jadeValues,...work.records,...Object.values(work.stones).flat()].map(r=>r.name).filter(Boolean)).map(n=>'<option value="'+esc(n)+'"></option>').join('')
+ return [...ordinaryNames(work),windJade].map(n=>'<option value="'+esc(n)+'"></option>').join('')
 }
 function jadeCard(work,i){
- const plan=jadePlan(work,i),stones=work.stones[i]
+ const plan=jadePlan(work,i),stones=work.stones[i],choices=ordinaryNames(work)
  const rows=stones.map((stone,j)=>{
   const label=shopLabel(i)+'第'+(j+1)+'孔',p='hero.workshop.stones.'+i+'.'+j
-  const old=stone.key!=='空孔'&&stone.val
-  return '<div class="jadeRow"><span>'+(j+1)+'孔</span><input maxlength="36" list="jadeNames" placeholder="玉石名稱" aria-label="'+label+'玉石" data-path="'+p+'.name" value="'+esc(stone.name)+'"><select aria-label="'+label+'等級" data-path="'+p+'.level">'+jadeLevels(stone.level)+'</select><small id="jadeRow'+i+'-'+j+'">'+esc(plan.rows[j])+'</small></div>'+(old?'<label><input type="checkbox" style="width:auto" data-old-jade="'+i+'-'+j+'" '+(stone.useOld?'checked':'')+'> 無玉石時沿用 '+stone.key+' +'+stone.val+'</label>':'')
+  const special=specialHole(i,j),old=!special&&stone.key!=='空孔'&&stone.val
+  const list=special?[windJade]:choices
+  const invalid=stone.name&&!list.includes(stone.name)
+  const pick='<select aria-label="'+label+'玉石" data-path="'+p+'.name"><option value="">空孔</option>'+(invalid?'<option disabled selected>'+esc(stone.name)+'（舊）</option>':'')+jadeOptions(list,stone.name)+'</select>'
+  return (special?'<div class="jadeSpecial"><b>臨風青玉專孔</b>':'')+'<div class="jadeRow"><span>'+(j+1)+'孔</span>'+pick+'<select aria-label="'+label+'等級" data-path="'+p+'.level">'+jadeLevels(stone.level)+'</select><small id="jadeRow'+i+'-'+j+'">'+esc(plan.rows[j])+'</small></div>'+(special?'</div>':'')+(old?'<label><input type="checkbox" style="width:auto" data-old-jade="'+i+'-'+j+'" '+(stone.useOld?'checked':'')+'> 無玉石時沿用 '+stone.key+' +'+stone.val+'</label>':'')
  }).join('')
- return '<div class="shopCard">'+shopHead(i)+'<small>'+jadeType(i)+'部位 · '+stones.length+' 孔</small>'+rows+'<div class="jadeSet" id="jadeSet'+i+'">'+esc(plan.summary)+'</div></div>'
+ return '<div class="shopCard">'+shopHead(i)+'<small>'+jadeType(i)+'部位 · '+(windSlot(i)?'5 普通孔 ＋ 1 專孔':stones.length+' 孔')+'</small>'+rows+'<div class="jadeSet" id="jadeSet'+i+'">'+esc(plan.summary)+'</div></div>'
 }
 function jadeView(work,grid){
  const editor='<p>可先登錄實測值。同名、同級、同類部位共用一筆數值，重複登錄可更新。自訂資料只保存在你的配裝中。</p><div class="jadeEdit"><label>玉石名稱<input id="jadeNew" list="jadeNames" maxlength="36"></label><label>部位類型<select id="jadeKind">'+jadeOptions(['攻擊','防禦'],'攻擊')+'</select></label><label>玉石等級<select id="jadeLevel">'+jadeLevels(1)+'</select></label><label>加成屬性<select id="jadeKey">'+jadeOptions(stoneKeys.slice(1).filter(k=>jadeStat(k)===k),'攻擊')+'</select></label><label>固定數值<input id="jadeValue" type="number" min="0" step="any"></label>'+btn('儲存數值','jadeSave')+'</div><div id="jadeError" role="status"></div>'+work.records.map((r,j)=>'<div class="jadeRecord"><span>'+esc(r.name)+' · '+r.level+' 級 · '+r.kind+'部位 · '+r.key+' +'+r.val+'</span>'+btn('移除','jadeDrop:'+j)+'</div>').join('')
- return '<p>選擇或輸入玉石名稱，再選等級。每個部位獨立判定套裝，兩枚戒指分開計算。清空名稱即可卸下。「估」為推算值，已納入試算。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
+ return '<p>選玉石與等級，選空孔可卸下。一般玉魂只啟動所需玉石最多的一組，等級取指定玉石的最低級。臨風青玉專孔可同時啟動額外效果。「估」已納入試算。新玉石可從自訂數值新增。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
 }
 function refreshJades(i){
  const work=d.hero.workshop,plan=jadePlan(work,i)
@@ -1147,6 +1185,7 @@ function update(e){
  }
  if(p?.startsWith('hero.workshop.stones.')){
   const i=+p.split('.')[3]
+  if(p.endsWith('.name')&&el.value&&specialHole(i,+p.split('.')[4])!==(el.value===windJade)){el.value=path(p);return}
   put(p,p.endsWith('.name')?jadeName(el.value):jadeLevel(+el.value))
   if(e.type==='change')el.value=path(p)
   return refreshJades(i)
