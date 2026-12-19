@@ -806,7 +806,7 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示兩位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示一位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -888,7 +888,7 @@ function refresh(){
  }
  const value=(o,k)=>k===attackKey(d.hero.job)?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
  const detail=mode==='詳細屬性'
- const number=(x,k='')=>detail?(Number.isFinite(x)?x.toFixed(2)+(k.endsWith('%')?'%':''):'—'):k.endsWith('%')?percent(x):fmt(x)
+ const number=(x,k='')=>detail?(Number.isFinite(x)?x.toFixed(1)+(k.endsWith('%')?'%':''):'—'):k.endsWith('%')?percent(x):fmt(x)
  document.querySelectorAll('[data-stat]').forEach(el=>{
   let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
   el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
@@ -896,7 +896,7 @@ function refresh(){
   if(k==='怒氣')el.textContent=number(v)+'/'+number(a.怒氣上限)
   if(k==='內功攻擊區間')el.textContent=number(a.內功最小攻擊)+'～'+number(a.內功最大攻擊)
   if(k==='不屈')el.textContent=number(v)+'/'+number(a.不屈上限)
-  el.previousElementSibling.querySelector('em').textContent=(detail?Number(diff.toFixed(2)):Math.trunc(diff)||diff&&k.endsWith('%'))?(diff>0?'+':'')+number(diff,k):''
+  el.previousElementSibling.querySelector('em').textContent=(detail?Number(diff.toFixed(1)):Math.trunc(diff)||diff&&k.endsWith('%'))?(diff>0?'+':'')+number(diff,k):''
  })
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
 }
