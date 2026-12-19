@@ -116,6 +116,13 @@ const naked=Object.freeze({...Object.fromEntries(Object.keys(sample).map(k=>[k,0
  氣血上限:11228,力量:90,氣海:90,根骨:93,身法:93,耐力:91,移動速度:6,輕功:108,幸運:20,武蘊等級:89,武蘊階段:3,總評:44797,副本進攻能力:3440,
  最小攻擊:386,最大攻擊:526,命中:101,會心:600,'會心傷害%':150,破盾:60,元素攻擊:50,破防:180,
  防禦:666,格擋:77,會心抗性:142,氣盾:120,元素抗性:40,外功防禦:666,內功防禦:666,外功格擋:77,內功格擋:77,抗外會心:142,抗內會心:142})
+const schoolBases=Object.freeze({
+ 碎夢:naked,
+ 玄機:Object.freeze({...naked,武蘊階段:4,總評:44562,耐力:92,命中:480,會心:194,
+  防禦:672,外功防禦:672,內功防禦:672,會心抗性:143,抗外會心:143,抗內會心:143,
+  '技能增強%':2,副本進攻能力:3448})
+})
+const baseFor=job=>Object.hasOwn(schoolBases,job)?schoolBases[job]:naked
 const equipped=x=>!!x.name.trim()&&!x.off
 const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
@@ -128,7 +135,7 @@ function migrate(x){
  if(!x.hero.locked){
   for(const items of Object.values(x.hero.load))for(const v of items)if(!v.name.trim()&&(v.mods.length||v.gem))v.name=v.gem?.name||'自訂配置'
  }
- x.hero.stats={...naked}
+ x.hero.stats={...baseFor(x.hero.job)}
  x.hero.locked=true
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return x
@@ -143,7 +150,7 @@ const path=(p,o=d)=>p.split('.').reduce((a,k)=>a[k],o)
 function put(p,v){let a=p.split('.'),k=a.pop();(a.length?path(a.join('.')):d)[k]=v}
 function field(p,label='',opts=null,more=''){
  let val=path(p),attr=' data-path="'+esc(p)+'" aria-label="'+esc(label||p)+'" '+more
- let el=Array.isArray(opts)?'<select'+attr+'>'+opts.map((o,i)=>'<option '+(o===val?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input'+attr+' value="'+esc(val)+'" '+(typeof val==='number'?'type="number" step="any"':'maxlength="60" '+(opts?'list="'+opts+'"':''))+'>'
+ let el=Array.isArray(opts)?'<select'+attr+'>'+opts.map((o,i)=>'<option value="'+esc(o)+'" '+(o===val?'selected':'')+'>' +esc(String(o).replace('副本進攻能力','進攻能力'))+'</option>').join('')+'</select>':'<input'+attr+' value="'+esc(val)+'" '+(typeof val==='number'?'type="number" step="any"':'maxlength="60" '+(opts?'list="'+opts+'"':''))+'>'
  return label?'<label>'+esc(label)+el+'</label>':el
 }
 const group=(p,keys)=>'<div class="grid">'+keys.map(k=>field(p+'.'+k,k)).join('')+'</div>',btn=(label,action,cls='')=>'<button class="'+cls+'" data-act="'+esc(action)+'">'+esc(label)+'</button>',metric=(n,v)=>'<div class="metric"><small>'+esc(n)+'</small><b>'+esc(v)+'</b></div>',fold=(n,content,id='',open=false)=>'<details id="'+id+'" '+(open?'open':'')+'><summary>'+esc(n)+'</summary>'+content+'</details>'
@@ -166,7 +173,7 @@ function practice(){
  return fold('修行配點　·　'+attackKey(d.hero.job),'<p>依 215 點實測差值等比例估算。'+esc(d.hero.job)+'不套用'+skip+'的攻擊或破防加成，切換職業會保留配點。</p>'+Object.keys(observed).map(k=>'<div class="practice">'+field('hero.points.'+k,k,null,'min="0" '+(k===skip?'disabled':''))+'<div><small>每點　'+gainText(k,1)+'</small><div id="bonus'+k+'"></div></div></div>').join('')+'<p>此處僅列修行加成。面板另計裝備、內功等額外五維。氣血回復僅列已知加成，未計空裝基值。</p>','points')
 }
 function total(who='hero',g=null){
- let a=d[who],origin=who==='hero'?naked:a.stats,s={...origin}
+ let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  if(who==='hero')for(const skill of a.skills)if(skill.name.trim())apply(s,skill.mods)
  for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
  if(g){apply(s,g.mods);apply(s,g.lines.slice(0,active(g)))}
@@ -225,7 +232,7 @@ function loadout(w,t){
  return fold((t==='武蘊'?'武韻':t)+(t==='裝備'?'欄':'')+'　·　'+path(p).length+' 格','<p>'+(w==='hero'?'選擇或填寫名稱，再於「屬性變化」填入實際詞條。卸下會保留詞條，清空名稱即停止套用。換名稱時請核對本格詞條。':'只填尚未計入面板的差值。')+'</p><div class="two">'+rows+'</div>'+(t==='特質'||t==='武蘊'?btn('＋ 新增欄位','item:'+p):''),w+t)
 }
 function statPanel(title,keys){
- return '<section class="stat"><h3>'+title+'</h3>'+keys.map(k=>'<div class="line"><span>'+(k==='氣血回復'?'氣血回復加成':k.replace('武蘊','武韻'))+'<em data-net="'+k+'"></em></span><output data-stat="'+k+'"></output></div>').join('')+'</section>'
+ return '<section class="stat"><h3>'+title+'</h3>'+keys.map(k=>'<div class="line"><span>'+(k==='氣血回復'?'氣血回復加成':k.replace('武蘊','武韻').replace('副本進攻能力','進攻能力'))+'<em data-net="'+k+'"></em></span><output data-stat="'+k+'"></output></div>').join('')+'</section>'
 }
 const slotLayout=[
  [3,1,'M9 23Q10 10 22 9L24 4 27 9Q39 11 39 23L44 27 35 29 34 39 27 43 27 26 21 26 21 43 14 39 13 29 4 27Z M13 22H35L24 18Z'],
@@ -255,7 +262,7 @@ function overview(){
 }
 function home(){
  let detail=mode==='詳細屬性'
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(d.hero.job==='碎夢'?'碎夢空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...Object.keys(base),'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評和副本進攻能力只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?esc(d.hero.job)+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...Object.keys(base),'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與進攻能力只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -335,7 +342,7 @@ function refresh(){
  const value=(o,k)=>k===attackKey(d.hero.job)?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
  const number=(x,k)=>x.toLocaleString('zh-TW',{minimumFractionDigits:k==='移動速度'?1:0,maximumFractionDigits:3})+(k.endsWith('%')?'%':'')
  document.querySelectorAll('[data-stat]').forEach(el=>{
-  let k=el.dataset.stat,v=value(a,k),diff=v-value(naked,k)
+  let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
   el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
   el.previousElementSibling.querySelector('em').textContent=diff?(diff>0?'+':'')+number(diff,k):''
  })
@@ -371,6 +378,7 @@ function update(e){
  value=n
  }
  put(p,value)
+ if(p==='hero.job')d.hero.stats={...baseFor(value)}
  if(p.startsWith('hero.skills.')&&p.endsWith('.name')&&e.type==='input')return
  if(p==='group'){
  d.choice=0
