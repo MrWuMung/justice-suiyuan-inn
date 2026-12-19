@@ -241,26 +241,27 @@ const jadeSource=[
  ['青嵐玉符',2,['會心',75,44],['會心抗性',75,44]],
  ['清霜玉笏',1,['攻擊',68,68],['氣血上限',1094,1094]],
  ['丹霞玉',3,['命中',69,19],['格擋',69,19]],
- ['藏鋒玉玦',1,null,['元素抗性',31,37,{1:31,3:105}]]
+ ['藏鋒玉玦',1,['元素攻擊',49,44],['元素抗性',31,37,{1:31,3:105}]]
 ]
 const jadeValues=[],windJade='臨風青玉'
 const windSlot=i=>i===3||i===6
 const specialHole=(i,j)=>windSlot(i)&&j===5
+const jadeFive=level=>13+(level-1)*12
 const jadeSets=[]
 function soul(slot,title,names,stats,seen,extra=false){
  jadeSets.push({slot,title,names:split(names),stats,seen,extra})
 }
 soul(6,'梅映雪','峨眉玉 碧水玉 青嵐玉符',{攻擊:75},[3,4])
-soul(6,'寒梅映雪','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符',{攻擊:75,身法:12.5},[1,2])
-soul(6,'寒梅映雪凝','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符 藏鋒玉玦',{攻擊:75,身法:12.5,元素抗性:43},[1,2])
+soul(6,'寒梅映雪','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符',{攻擊:75,身法:jadeFive},[1,2])
+soul(6,'寒梅映雪凝','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符 藏鋒玉玦',{攻擊:75,身法:jadeFive,元素抗性:43},[1,2,3])
 soul(6,'銜煙雨',windJade,{元素攻擊:58},[3,4],true)
 soul(0,'映山影','碧水玉 紫金玉 藏鋒玉玦',{會心抗性:62},[1,2])
-soul(0,'溪映山影','碧水玉 紫金玉 藏鋒玉玦 乘風玉龍',{會心抗性:62,根骨:12.5},[1,2])
+soul(0,'溪映山影','碧水玉 紫金玉 藏鋒玉玦 乘風玉龍',{會心抗性:62,根骨:jadeFive},[1,2,3])
 soul(2,'觀山月','太湖玉 峨眉玉 清霜玉笏',{內功防禦:162,氣血上限:1025},[1,2])
 soul(4,'凝碧波','蒼嶺玉 紫金玉 清霜玉笏',{外功防禦:162,氣血上限:1025},[2,3])
 soul(3,'鎮嶽擎','丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860},[2,3])
-soul(3,'鎮嶽擎霄','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860,耐力:12.5},[1,2])
-soul(3,'鎮嶽擎霄漢','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符 清霜玉笏',{氣血上限:2860,耐力:12.5,元素抗性:43},[1,2])
+soul(3,'鎮嶽擎霄','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860,耐力:jadeFive},[1,2])
+soul(3,'鎮嶽擎霄漢','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符 清霜玉笏',{氣血上限:2860,耐力:jadeFive,元素抗性:43},[1,2,3])
 soul(3,'銜煙雨',windJade,{攻擊:91},[2,3],true)
 soul(7,'柳扶風','峨眉玉 丹霞玉 清霜玉笏',{會心:28},[3,4])
 soul(7,'垂柳扶風','峨眉玉 丹霞玉 清霜玉笏 乘風玉龍',{會心:28,氣血上限:870,氣海:6},[2,3])
@@ -283,7 +284,7 @@ function jadeLabel(k,kind){
 }
 function jadeGuide(){
  const cell=r=>r?jadeLabel(r.key,r.kind)+' +'+r.val+' · 每級 +'+r.step:'待補'
- return fold('玉石圖鑑　·　1 級與升級增量','<p>攻擊、命中、破防與破盾隨職業切換內外功，會心共用。防禦依玉石標示計算。玉石每級固定增加。藏鋒玉玦攻擊部位的屬性和增量待補，仍可啟動玉魂。自訂值優先。</p>'+jadeSource.map(([name])=>{
+ return fold('玉石圖鑑　·　1 級與升級增量','<p>攻擊、命中、破防與破盾隨職業切換內外功，會心共用。防禦依玉石標示計算。玉石每級固定增加。玉魂的身法、根骨、耐力依前三級 +13、+25、+37 計算，4 至 6 級沿用每級 +12。自訂值優先。</p>'+jadeSource.map(([name])=>{
   const base=kind=>jadeValues.find(r=>r.name===name&&r.level===1&&r.kind===kind)
   return '<div class="shopCard"><b>'+name+'</b><div>攻擊部位　'+cell(base('攻擊'))+'</div><div>防禦部位　'+cell(base('防禦'))+'</div></div>'
  }).join(''),'jadeGuide')
@@ -813,9 +814,9 @@ function jadePlan(work,i){
   const min=Math.min(...levels),level=min||1
   const dim=!rule.extra&&winner>rule.names.length
   const on=!!min&&(rule.extra||!winner)
-  const effects=Object.entries(rule.stats).map(([key,rate])=>({key,val:Math.round(rate*level)}))
+  const effects=Object.entries(rule.stats).map(([key,rate])=>({key,val:typeof rate==='function'?rate(level):rate*level}))
   const text=effects.map(m=>m.key+' +'+m.val).join('、')
-  const pending=!rule.seen.includes(level)&&Object.values(rule.stats).includes(12.5)
+  const pending=level>3&&Object.values(rule.stats).includes(jadeFive)
   sets.push({rule,levels,level,preview:!min,on,dim,text,pending})
   if(!on)continue
   if(!rule.extra)winner=rule.names.length
@@ -846,7 +847,7 @@ function jadeSetView(plan){
  return plan.sets.map(({rule,levels,level,preview,on,dim,text,pending})=>{
   const chips=rule.names.map((name,j)=>'<span class="soulStone'+(levels[j]?' fitted':'')+'">'+(levels[j]?'✓ ':'')+esc(name)+(levels[j]?' '+levels[j]+'級':'')+'</span>').join('')
   const quick=dim?'':'<button class="soulQuick" data-act="equipSoul:'+jadeSets.indexOf(rule)+'" aria-label="'+shopLabel(rule.slot)+' '+esc(rule.title)+' 一鍵啟用" '+(on?'disabled':'')+'>'+(on?'已啟用':'一鍵啟用')+'</button>'
-  return '<section class="soulItem'+(on?' live':dim?' muted':'')+'"><div class="soulTitle"><b>'+esc(rule.title)+(on?'（啟用）':'（未啟用）')+'</b><span>'+(preview?'預覽 ':'')+level+' 級</span></div><div>'+esc(text)+(pending?' · 五維數值待核對':'')+'</div><div class="soulList" aria-label="所需玉石">'+chips+quick+'</div></section>'
+  return '<section class="soulItem'+(on?' live':dim?' muted':'')+'"><div class="soulTitle"><b>'+esc(rule.title)+(on?'（啟用）':'（未啟用）')+'</b><span>'+(preview?'預覽 ':'')+level+' 級</span></div><div>'+esc(text)+(pending?' · 五維每級 +12 延伸計算':'')+'</div><div class="soulList" aria-label="所需玉石">'+chips+quick+'</div></section>'
  }).join('')
 }
 const shopLabel=i=>i===3?'胸甲':slots[i]
