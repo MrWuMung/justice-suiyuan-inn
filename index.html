@@ -135,7 +135,11 @@ catalogue('其他','戒指玉魄','四孔的力量或氣海加成提高。請填
 catalogue('其他','清溪·熔金砂','新賽年強化材料。套裝與部位加成依強化後面板計入。')
 for(const {name,g} of roster)if(!db.some(x=>x[1]===name))catalogue('特質',name,g+' · '+(notes[name]||'名稱索引，版本與適用條件請核對遊戲說明。'))
 for(const [g,names] of Object.entries(book))catalogue('技能',names,g+' · 技能或分支，請依遊戲說明設定數值。')
-const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=x=>Number.isFinite(x)?Math.round(x).toLocaleString('zh-TW'):'—',pct=x=>Number.isFinite(x)?(x*100).toFixed(2)+'%':'—',gain=(a,b)=>b?(a>b?'+':'')+pct(a/b-1):'—',cap=x=>Math.min(1,Math.max(0,x)),sum=arr=>arr.reduce((a,b)=>a+b,0)
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=x=>Number.isFinite(x)?(Math.trunc(x)||0).toLocaleString('zh-TW'):'—',pct=x=>Number.isFinite(x)?percent(x*100):'—',gain=(a,b)=>b?(a===b?'0%':(a>b?'+':'−')+(pct(Math.abs(a-b)/b))):'—',cap=x=>Math.min(1,Math.max(0,x)),sum=arr=>arr.reduce((a,b)=>a+b,0)
+function percent(x){
+ if(!Number.isFinite(x))return '—'
+ return Math.abs(x)>0&&Math.abs(x)<1?(x<0?'−':'')+'＜1%':fmt(x)+'%'
+}
 const base={氣血上限:997143,力量:1258,氣海:317,根骨:360,身法:1323,耐力:872,移動速度:6,輕功:108,幸運:20,武蘊等級:89,武蘊階段:3,總評:887807,副本進攻能力:508438}
 const atk={最小攻擊:25538,最大攻擊:29361,命中:10892,會心:17620,'會心傷害%':150,破盾:60,元素攻擊:12693,控制增強:0,流派克制:1034,'流派克制%':4,怪物克制:20284,'怪物克制%':39,首領克制:40568,技巧克制:2709,忽視元素抗性:5554,破防:23093,技能增強:0,'技能增強%':2,'增傷%':0}
 const def={防禦:31436,格擋:8356,會心抗性:8468,'會心防禦%':0,氣盾:120,元素抗性:7539,控制抗性:0,流派抵禦:902,'流派抵禦%':0,怪物抵禦:2080,'怪物抵禦%':0,'傷害減免%':4,技能減免:0,'技能減免%':0,'技能傷害減免%':0,外功防禦:30295,內功防禦:32577,外功格擋:7990,內功格擋:8722,抗外會心:8710,抗內會心:8226}
@@ -220,7 +224,7 @@ const unused=job=>attackKey(job)==='外功攻擊'?'氣海':'力量'
 const gains=(key,n)=>Object.entries(observed[key]).map(([stat,v])=>[stat,n*v/215])
 function gainText(key,n){
  const names={格擋:'內外功格擋各',防禦:'內外功防禦各',會心抗性:'抗外功會心、抗內功會心各',最大攻擊:key==='力量'?'最大外功':'最大內功',最小攻擊:key==='力量'?'最小外功':'最小內功'}
- return gains(key,n).map(([k,v])=>(names[k]||k)+' +'+v.toLocaleString('zh-TW',{maximumFractionDigits:6})).join('、')
+ return gains(key,n).map(([k,v])=>(names[k]||k)+' +'+fmt(v)).join('、')
 }
 function practice(){
  const skip=unused(d.hero.job)
@@ -442,7 +446,7 @@ function itemIcon(e,large=false){
 function relicView(e,job=d.hero.job){
  const kind=attackKey(job)
  const names={'流派克制%':'全流派克制',防禦:'內外功防禦各',破防:'內外功破防各',會心:'會心',命中:e.bai&&e.slot!=='手套'?kind.slice(0,2)+'命中':'內外功命中各',格擋:'內外功格擋各',氣盾:'所有氣盾',會心抗性:'抗外功會心、抗內功會心各',攻擊:kind,最小攻擊:'最小'+kind,最大攻擊:'最大'+kind}
- const value=(v,k)=>'<strong'+(v<0?' class="loss"':'')+'>'+(v>=0?'+':'')+(k?.endsWith('%')?v+'%':fmt(v))+'</strong>'
+ const value=(v,k)=>'<strong'+(v<0?' class="loss"':'')+'>'+(v>=0?'+':'')+(k?.endsWith('%')?percent(v):fmt(v))+'</strong>'
  const group=(title,data)=>'<div class="gearMeta">'+title+'</div>'+Object.entries(data).map(([k,v])=>'<div class="row"><span>'+(names[k]||k.replace(/%$/,''))+'</span>'+value(v,k)+'</div>').join('')
  const mods=fixedMods(e)
  const totals=unique(mods.map(m=>m.key)).map(k=>{
@@ -506,7 +510,7 @@ function baiView(items){
  if(!rows.length)return ''
  return '<div class="baiPanel"><strong>百鍊套裝　'+(winner?winner.use+'向':'尚未成套')+'</strong>'+rows.map(r=>{
   const status=r.active?(r.effect?'已啟用':'數值待補'):r.tier?'未啟用 · '+winner.side+winner.use+'優先':'差 '+(r.n-r.count)+' 件'
-  return '<div class="baiRow"><div>'+r.side+' · '+r.use+' '+r.n+' 件'+(r.tier?'（'+r.tier+' 階）':'')+'<br><small>'+(r.effect?r.stat+' +'+r.effect[0]+'%、+'+fmt(r.effect[1]):'效果待補')+'</small></div><span class="'+(r.active&&r.effect?'baiOn':'')+'">'+status+'</span></div>'
+  return '<div class="baiRow"><div>'+r.side+' · '+r.use+' '+r.n+' 件'+(r.tier?'（'+r.tier+' 階）':'')+'<br><small>'+(r.effect?r.stat+' +'+fmt(r.effect[0])+'%、+'+fmt(r.effect[1]):'效果待補')+'</small></div><span class="'+(r.active&&r.effect?'baiOn':'')+'">'+status+'</span></div>'
  }).join('')+'</div>'
 }
 const equipmentBook=[
@@ -572,17 +576,17 @@ function bossBonus(items,e){
 }
 function cycleSummary(items,id){
  const e=relics.find(v=>v.id===id)
- if(e?.bossKey)return '對首領'+e.bossKey+' +'+bossBonus(items,e)
+ if(e?.bossKey)return '對首領'+e.bossKey+' +'+fmt(bossBonus(items,e))
  if(id==='wuya-141'){
   const v=robeStats(items)
-  return '收集首領克制 +'+v.pct+'% · 五維各 +'+v.points
+  return '收集首領克制 +'+percent(v.pct)+' · 五維各 +'+v.points
  }
  if(id==='qingrui-139'){
   if(!activeCycle(items,id))return '渡魂賽季效果未開啟'
   if(!cycleCount(items,'根骨'))return '渡魂未啟用，需根骨詞綴'
   return robeStats(items).think?'渡魂 · '+robeStat(items===d.enemy.load.裝備||items.previewEnemy?d.enemy:d.hero)+' +600':'渡魂 · 未使用思考'
  }
- return id==='wuji-141'?'全隊首領抵禦 +'+umbrellaBonus(items)+'%':'賽季首領克制 +'+seasonBonus(items)+'%'
+ return id==='wuji-141'?'全隊首領抵禦 +'+umbrellaBonus(items)+'%':'賽季首領克制 +'+percent(seasonBonus(items))
 }
 function cycleBusy(items,i,e){
  return (e?.cycle||e?.unique)&&items.some((x,j)=>j!==i&&equipped(x)&&x.id===e.id)
@@ -633,7 +637,7 @@ function bondView(items){
 function equipmentList(w){
  const items=d[w].load.裝備
  return fold('裝備欄　·　'+items.filter(equipped).length+' / 12','<div class="kit">'+items.map((x,i)=>
- '<button data-act="pick:'+w+':'+i+'"><small>'+slots[i]+'</small><span>'+(equipped(x)?itemIcon(lookup(i,x.id))+esc(x.name)+(lookup(i,x.id)?.forge?'<br><small>打造 · '+(x.mods[0]?.val?(x.mods[0].key==='防禦'?'內外功防禦各':esc(x.mods[0].key))+' +'+esc(x.mods[0].val):'未填寫')+'</small>':'')+(scenario(lookup(i,x.id),x.scenario)?'<br><small>'+esc(scenario(lookup(i,x.id),x.scenario)[0])+(lookup(i,x.id)?.cycle?' · '+cycleSummary(items,x.id):'')+'</small>':''):'未裝備')+'</span><span>›</span></button>').join('')+'</div>'+baiView(items)+bondView(items),w+'裝備')
+ '<button data-act="pick:'+w+':'+i+'"><small>'+slots[i]+'</small><span>'+(equipped(x)?itemIcon(lookup(i,x.id))+esc(x.name)+(lookup(i,x.id)?.forge?'<br><small>打造 · '+(x.mods[0]?.val?(x.mods[0].key==='防禦'?'內外功防禦各':esc(x.mods[0].key))+' +'+fmt(x.mods[0].val):'未填寫')+'</small>':'')+(scenario(lookup(i,x.id),x.scenario)?'<br><small>'+esc(scenario(lookup(i,x.id),x.scenario)[0])+(lookup(i,x.id)?.cycle?' · '+cycleSummary(items,x.id):'')+'</small>':''):'未裝備')+'</span><span>›</span></button>').join('')+'</div>'+baiView(items)+bondView(items),w+'裝備')
 }
 let pickState
 const picker=$('picker')
@@ -680,7 +684,7 @@ function drawGear(){
   const key=box.querySelector('#forgeKey'),num=box.querySelector('#forgeValue')
   const update=()=>{
    const m=pickState.forge=forgeMod(e,{key:key.value,val:num.valueAsNumber})
-   box.querySelector('#forgePreview').textContent=e.id==='moon-141'?'流派克制 +3,652'+(m.val?' · '+(m.key==='防禦'?'內外功防禦各':m.key)+' +'+m.val.toLocaleString('zh-TW'):''):'首領克制合計 +'+(e.affixes.首領克制+(m.key==='首領克制'?m.val:0)).toLocaleString('zh-TW')+(m.val&&m.key!=='首領克制'?' · '+m.key+' +'+m.val:'')
+   box.querySelector('#forgePreview').textContent=e.id==='moon-141'?'流派克制 +3,652'+(m.val?' · '+(m.key==='防禦'?'內外功防禦各':m.key)+' +'+fmt(m.val):''):'首領克制合計 +'+fmt(e.affixes.首領克制+(m.key==='首領克制'?m.val:0))+(m.val&&m.key!=='首領克制'?' · '+m.key+' +'+fmt(m.val):'')
   }
   key.onchange=()=>{num.value='';update()}
   num.oninput=update
@@ -802,7 +806,7 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。面板與試算只顯示整數，計算保留小數。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -811,7 +815,7 @@ function rotation(){
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
 function settings(){return fold('試算公式與可調參數','<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>攻擊段使用職業平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，依 215 點實測比例估算。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
-function ring(n,x){return '<div class="ring" style="--p:'+pct(x)+'"><div>'+pct(x)+'<small>'+n+'</small></div></div>'}
+function ring(n,x){return '<div class="ring" style="--p:'+(100*x)+'%"><div>'+pct(x)+'<small>'+n+'</small></div></div>'}
 const duration=240
 const lifeAt=s=>100*(duration-Math.max(0,Math.min(duration,s)))/duration
 function casts(m){
@@ -837,12 +841,12 @@ function pve(){
  return '<div class="row raidTitle"><h2>副本木樁</h2>'+field('target','',['團本木樁，淨土','自訂木樁'])+'</div><div id="result"></div>'+fold('木樁屬性',(p==='custom'?field('custom.名稱','木樁名稱'):'')+group(p,Object.keys(dummy).slice(1))+'<div class="tabs">'+btn('還原淨土數值','resetRaid')+(p==='raid'?btn('複製為自訂木樁','clone'):'')+'</div>','wood')+fold('攜帶技能與血量條件　·　同步首頁',rotation(),'moves')+fold('額外增益','<div class="grid">'+field('buff.名稱','增益名稱')+field('buff.增傷','額外增傷 %')+field('buff.覆蓋率','覆蓋率 %')+'</div><p>只填尚未計入的增益。套用預設會替換名稱和增傷，覆蓋率請依實戰調整。</p><div class="tabs">'+btn('套用潮光「清泉·悟」53 級（+1.2%）','spring')+btn('停用增益','noBuff')+'</div><p>清泉沐浴期間造成的傷害提高 1.2%。</p>','buff')+settings()
 }
 function effectReport(r){
- return (r.bai?'<p>百鍊 · '+r.bai+'（克制百分比估算增傷，抵禦百分比估算減傷）</p>':'')+(r.pierce?'<p>斷義 · 對首領破防 +'+fmt(r.pierce)+'</p>':'')+(r.ignore?'<p>蒼離 · 對首領忽視元素抗性 +'+fmt(r.ignore)+'</p>':'')+(r.arena?'<p>'+r.arena.join('、')+' · 對該目標傷害 +'+5*r.arena.length+'%'+(r.arena.length>1?'（兩項加成按相加估算）':'')+'</p>':'')+(r.lion?'<p>喝彩 · 估算觸發一次，首領克制 +200 按 5 秒覆蓋率計入。</p>':'')+(r.teamResist?'<p>陰陽惑心傘 · 全隊首領抵禦 +'+r.teamResist+'%（不影響輸出）</p>':'')+(r.cyclePct?'<p>六道冥途 · 首領克制 +'+r.cyclePct+'%（按副本增傷估算）</p>':'')+(r.converted?'<p>定瀾 · 溢出命中轉為會心 +'+fmt(r.converted)+'</p>':'')+(r.mirror?'<p>藏機 · 以朱顏狀態王熙鳳試算，傷害 +5%</p>':'')
+ return (r.bai?'<p>百鍊 · '+r.bai+'（克制百分比估算增傷，抵禦百分比估算減傷）</p>':'')+(r.pierce?'<p>斷義 · 對首領破防 +'+fmt(r.pierce)+'</p>':'')+(r.ignore?'<p>蒼離 · 對首領忽視元素抗性 +'+fmt(r.ignore)+'</p>':'')+(r.arena?'<p>'+r.arena.join('、')+' · 對該目標傷害 +'+5*r.arena.length+'%'+(r.arena.length>1?'（兩項加成按相加估算）':'')+'</p>':'')+(r.lion?'<p>喝彩 · 估算觸發一次，首領克制 +200 按 5 秒覆蓋率計入。</p>':'')+(r.teamResist?'<p>陰陽惑心傘 · 全隊首領抵禦 +'+r.teamResist+'%（不影響輸出）</p>':'')+(r.cyclePct?'<p>六道冥途 · 首領克制 +'+percent(r.cyclePct)+'（按副本增傷估算）</p>':'')+(r.converted?'<p>定瀾 · 溢出命中轉為會心 +'+fmt(r.converted)+'</p>':'')+(r.mirror?'<p>藏機 · 以朱顏狀態王熙鳳試算，傷害 +5%</p>':'')
 }
 function raidReport(){
  const r=raid(),rows=r.rows.slice().sort((a,b)=>b.value-a.value),share=m=>r.total?m.value/r.total:0
  const part=k=>sum(rows.filter(m=>m.kind===k).map(m=>m.value))
- const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+pct(share(m))+'"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
+ const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+(100*share(m))+'%"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
  return '<section class="report"><div class="row"><h3>'+heroLabel()+'　·　'+esc(target().名稱)+'</h3><strong>240 秒結算</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>預估每秒傷害（DPS）</small><br><b>'+fmt(r.total/duration)+'</b><p>總傷害　<strong>'+fmt(r.total)+'</strong></p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+(rows.some(m=>m.kind==='輔助')?'<p>自身 '+fmt(part('自身')/duration)+' / 秒　輔助 '+fmt(part('輔助')/duration)+' / 秒</p>':'')+'<div class="entry raidRow raidHead"><span>技能</span><span>次數</span><span>累計傷害</span><span>佔比</span></div>'+rows.map(row).join('')+'</section><p>依首頁合計屬性與攜帶技能估算。次數為施放或被動觸發次數。'+(rows.some(m=>m.mode==='圖 5 參照')?'含圖 5 碎夢參照資料，按面板與木樁屬性等比例調整。':'')+(r.total?'':'請檢查技能次數、倍率與命中。')+'</p>'
 }
 function duelForm(){
@@ -871,7 +875,7 @@ function comparison(){
  let orig=values(a),[x,y]=d.gems.map(g=>values(total('hero',g)))
  d.gems.forEach((g,i)=>$('note'+i).textContent=db.find(r=>r[0]==='內功'&&r[1]===g.name)?.[2]||'自訂內功，請填入實際效果。')
  function verdict(k){let a=x[k],b=y[k];return a===b?'兩者相同':(a>b?'A 較高':'B 較高')+' '+(Math.min(a,b)>0&&Number.isFinite(a+b)?gain(Math.max(a,b),Math.min(a,b)):'')}
- return '<section class="report"><div class="two">'+metric('進攻能力',verdict('out'))+metric('防禦能力',verdict('def'))+'</div><div class="entry"><span>測試指標</span><span>基準</span><span>A</span><span>B</span></div>'+[[isRaid?'副本秒傷':'整招期望','out',fmt],['進攻增幅','out',v=>gain(v,orig.out)],['有效會心','c',pct],['氣血','hp',fmt],['預估受傷','received',fmt],['承傷次數','def',v=>Number.isFinite(v)?v.toFixed(2):'∞'],['防禦增幅','def',v=>Number.isFinite(v+orig.def)?gain(v,orig.def):'—']].map(([n,k,f])=>'<div class="entry"><span>'+n+'</span>'+[orig,x,y].map(v=>'<span>'+f(v[k])+'</span>').join('')+'</div>').join('')+'<p>進攻使用'+(isRaid?'目前副本木樁與 240 秒技能組':'競技頁所選技能「'+esc(selected().name)+'」和對手')+'。防禦以固定範例攻方使用通用攻擊，氣血 ÷ 每次期望受傷為預估承傷次數。兩者都不是官方評分。</p></section>'
+ return '<section class="report"><div class="two">'+metric('進攻能力',verdict('out'))+metric('防禦能力',verdict('def'))+'</div><div class="entry"><span>測試指標</span><span>基準</span><span>A</span><span>B</span></div>'+[[isRaid?'副本秒傷':'整招期望','out',fmt],['進攻增幅','out',v=>gain(v,orig.out)],['有效會心','c',pct],['氣血','hp',fmt],['預估受傷','received',fmt],['承傷次數','def',v=>Number.isFinite(v)?fmt(v):'∞'],['防禦增幅','def',v=>Number.isFinite(v+orig.def)?gain(v,orig.def):'—']].map(([n,k,f])=>'<div class="entry"><span>'+n+'</span>'+[orig,x,y].map(v=>'<span>'+f(v[k])+'</span>').join('')+'</div>').join('')+'<p>進攻使用'+(isRaid?'目前副本木樁與 240 秒技能組':'競技頁所選技能「'+esc(selected().name)+'」和對手')+'。防禦以固定範例攻方使用通用攻擊，氣血 ÷ 每次期望受傷為預估承傷次數。兩者都不是官方評分。</p></section>'
 }
 const tabs=['角色面板','副本木樁','競技木樁','內功比較','舊版與圖鑑']
 function refresh(){
@@ -883,16 +887,15 @@ function refresh(){
   $('bonus'+key).textContent=key===unused(d.hero.job)?'本職不生效':n?n+' 點　'+gainText(key,n):'尚未配點'
  }
  const value=(o,k)=>k===attackKey(d.hero.job)?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
- const number=(x,k)=>x.toLocaleString('zh-TW',{minimumFractionDigits:k==='移動速度'?1:0,maximumFractionDigits:3})+(k.endsWith('%')?'%':'')
+ const number=(x,k)=>k.endsWith('%')?percent(x):fmt(x)
  document.querySelectorAll('[data-stat]').forEach(el=>{
   let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
   el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
   if(['滄瀾','潮光'].includes(d.hero.job)&&['武蘊等級','武蘊階段'].includes(k))el.textContent='待補'
-  if(k==='怒氣')el.textContent=v+'/'+a.怒氣上限
-  if(k==='攻擊速度'||k==='攻擊範圍')el.textContent=v.toFixed(3)
-  if(k==='內功攻擊區間')el.textContent=a.內功最小攻擊+'～'+a.內功最大攻擊
-  if(k==='不屈')el.textContent=v+'/'+a.不屈上限
-  el.previousElementSibling.querySelector('em').textContent=diff?(diff>0?'+':'')+number(diff,k):''
+  if(k==='怒氣')el.textContent=fmt(v)+'/'+fmt(a.怒氣上限)
+  if(k==='內功攻擊區間')el.textContent=fmt(a.內功最小攻擊)+'～'+fmt(a.內功最大攻擊)
+  if(k==='不屈')el.textContent=fmt(v)+'/'+fmt(a.不屈上限)
+  el.previousElementSibling.querySelector('em').textContent=(Math.trunc(diff)||diff&&k.endsWith('%'))?(diff>0?'+':'')+number(diff,k):''
  })
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
 }
