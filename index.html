@@ -76,6 +76,23 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .diamondArt .rareMark{bottom:-10%;font-size:13px}
 .diamondArt b{position:absolute;top:-8%;left:50%;transform:translateX(-50%);font:bold 10px/13px system-ui;color:#ffe3a7;background:#210f30ed;box-shadow:0 0 3px #190c27;border-radius:3px;padding:0 2px}
 .relic .row .loss{color:#ffa299}
+
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.shopCard{min-width:0;border:1px solid #36565d;border-radius:10px;background:#0b232c;padding:12px}
+.shopCard .shopHead{display:flex;gap:10px;width:100%;align-items:center;text-align:left;background:none;border:0;padding:0 0 9px;border-radius:0;border-bottom:1px solid #29474e;margin:0 0 8px}
+.shopHead strong,.shopCard summary{color:#f5d9a6}
+.shopHead small{display:block;overflow-wrap:anywhere}
+.shopHead b{margin-left:auto;color:#9cd6cf}
+.shopCard .boostRow,.shopCard .stoneRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(68px,32%);align-items:center;gap:7px;margin:7px 0;font-size:14px;color:#d6efea}
+.shopCard .boostRow input,.shopCard .stoneRow input,.shopCard .stoneRow select{width:100%;margin:0;padding:7px 6px;min-height:38px}
+.shopCard input{text-align:right;color:#ffdb96}
+.shopCard .stoneRow{grid-template-columns:2em minmax(0,1fr) minmax(64px,30%)}
+.shopCard .stoneRow span{font-size:12px;color:#95c7c0}
+.shopCard .boostRow small{color:#98c8c5}
+.shopCard .boostRow i{font-style:normal;color:#f4ce88}
+.shopGrid .shopCard summary{font-size:15px}
+.shopCard .stoneRow select{font-size:14px}
+@media(max-width:600px){.shopCard input,.shopCard .stoneRow select{font-size:16px}}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -181,7 +198,20 @@ const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂
 ref.push(['其餘傷害',1,+(2560.08-sum(ref.map(r=>r[2]))).toFixed(2)])
 const move=(name='普通攻擊',count=0,total=0)=>({name,count,original:name,baseCount:count,ref:total,mode:total?'圖 5 參照':'手填倍率',rate:total?0:100,flat:0,elem:total?0:100,hits:1,kind:'自身'})
 const timing={interval:0,first:0,hpWhen:'停用',hpLimit:30,hpBonus:0}
+const forgeSlots=[6,1,3,4,5,7],socketSlots=[[6,6],[0,4],[2,3],[4,3],[3,6],[7,4],[10,3],[11,3]]
+const enhanceKeys=['防禦 破防','防禦 破防','命中 元素抗性','氣血上限 元素攻擊','格擋 元素抗性 忽視元素抗性','格擋 元素抗性 忽視元素抗性','最小攻擊 最大攻擊 元素攻擊','最小攻擊 最大攻擊 會心抗性','會心 會心抗性','會心 會心抗性','命中 格擋','命中 格擋'].map(s=>split(s))
+const stoneKeys=['空孔','攻擊','命中','會心','破防','元素攻擊','忽視元素抗性','破盾','氣血上限','防禦','格擋','氣盾','元素抗性','會心抗性','力量','氣海','身法','根骨','耐力','首領克制','流派克制','流派抵禦','最小攻擊','最大攻擊','治療強度']
+function workshopData(raw){
+ const amount=n=>Number.isFinite(n)&&n>=0&&n<=1e9?n:0
+ const boosts=Object.fromEntries(enhanceKeys.map((keys,i)=>[i,Object.fromEntries(keys.map(k=>[k,amount(raw?.boosts?.[i]?.[k])]))]))
+ const stones=Object.fromEntries(socketSlots.map(([i,count])=>[i,array(count,j=>{
+  const stone=raw?.stones?.[i]?.[j]
+  return {key:stoneKeys.includes(stone?.key)?stone.key:'空孔',val:amount(stone?.val)}
+ })]))
+ return {boosts,stones}
+}
 function migrate(x){
+ x.hero.workshop=workshopData(x.hero.workshop)
  if(x.enemy?.stats&&!x.enemy.splitDef){
   const v=x.enemy.stats
   if(Number.isFinite(v.防禦)&&v.防禦!==def.防禦)v.外功防禦=v.內功防禦=v.防禦
@@ -198,7 +228,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return x
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>({version:3,hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100}})
 let d=fresh(),tab=0,mode='主要屬性',baked=false
 const key='tide-character-3'
@@ -234,6 +264,7 @@ function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  if(who==='hero')for(const skill of a.skills)if(skill.name.trim())apply(s,skill.mods)
  for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
+ if(who==='hero')applyWorkshop(s,a.workshop)
  apply(s,bond(a.load.裝備)?.mods||[])
  const clothes=robeStats(a.load.裝備)
  for(const k of Object.keys(observed))if(clothes.points)add(s,k,clothes.points)
@@ -634,6 +665,44 @@ function bondView(items){
  line(b.lv>=2,'137 階 '+b.lv+' 件　會心 +'+(b.lv>=4?200:b.lv>=2?100:0))+
  '<p>含同契珞自身。僅計 137 階時，2 件會心 +100，4 件改為 +200。</p>'
 }
+function applyWorkshop(s,work){
+ for(const [i,keys] of enhanceKeys.entries())for(const k of keys){
+  const n=work.boosts[i][k]
+  if(n)add(s,k,n)
+ }
+ for(const [i] of socketSlots)for(const {key,val} of work.stones[i]){
+  if(key!=='空孔'&&val)add(s,key,val)
+ }
+}
+const shopLabel=i=>i===3?'胸甲':slots[i]
+function shopHead(i){
+ const x=d.hero.load.裝備[i],e=equipped(x)&&lookup(i,x.id)
+ return '<button class="shopHead" data-act="pick:hero:'+i+'">'+(e?itemIcon(e):'')+'<span><strong>'+shopLabel(i)+'</strong><small>'+esc(e?.name||x.name||'未裝備')+'</small></span><b>›</b></button>'
+}
+function shopNumber(p,label){
+ return field(p,'',null,'min="0" inputmode="decimal"').replace('aria-label="'+p+'"','aria-label="'+label+'"')
+}
+function workshopView(){
+ const work=d.hero.workshop
+ const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(i=>{
+  const x=d.hero.load.裝備[i],e=equipped(x)&&lookup(i,x.id)
+  return '<div class="shopCard">'+shopHead(i)+enhanceKeys[i].map(k=>{
+   const base=e?.fixed?.[k]
+   return '<label class="boostRow"><span>'+k+(base!=null?' <small>'+fmt(base)+'</small>':'')+'</span><i>+</i>'+shopNumber('hero.workshop.boosts.'+i+'.'+k,shopLabel(i)+'強化'+k)+'</label>'
+  }).join('')+'</div>'
+ }).join('')
+ const grid=html=>'<div class="shopGrid">'+html+'</div>'
+ const boost=fold('裝備強化　·　12 個部位','<p>只填強化增加的數值，左側基礎值已計入。格擋、防禦及會心抗性各填一次，內外功都會加成。強化跟著部位保存，空裝也計入，填 0 可取消。</p>'+grid(cards),'heroEnhance')
+ const forge=fold('裝備打造　·　6 個部位',grid(forgeSlots.map(i=>'<div class="shopCard">'+shopHead(i)+'<small>打造效果待補</small></div>').join('')),'heroCraft')
+ const stones=socketSlots.map(([i,count])=>{
+  const rows=work.stones[i].map((stone,j)=>{
+   const p='hero.workshop.stones.'+i+'.'+j,label=shopLabel(i)+'第'+(j+1)+'孔'
+   return '<div class="stoneRow"><span>'+(j+1)+'孔</span>'+field(p+'.key','',stoneKeys).replace('aria-label="'+p+'.key"','aria-label="'+label+'屬性"')+shopNumber(p+'.val',label+'數值')+'</div>'
+  }).join('')
+  return '<div class="shopCard">'+shopHead(i)+'<small>共 '+count+' 孔</small>'+rows+'</div>'
+ }).join('')
+ return boost+forge+fold('鑲嵌玉石　·　32 孔','<p>依實際玉石選屬性、填加成。各孔獨立保存，空裝也會計入。選「空孔」可停用該孔，保留數值。</p>'+grid(stones),'heroStones')
+}
 function equipmentList(w){
  const items=d[w].load.裝備
  return fold('裝備欄　·　'+items.filter(equipped).length+' / 12','<div class="kit">'+items.map((x,i)=>
@@ -756,7 +825,7 @@ function commitGear(id){
  document.querySelector('[data-act="'+anchor.dataset.act+'"]')?.focus({preventScroll:true})
 }
 function loadout(w,t){
- if(t==='裝備')return equipmentList(w)
+ if(t==='裝備')return w==='hero'?workshopView():equipmentList(w)
  let p=w+'.load.'+t
  let rows=path(p).map((x,i)=>{let q=p+'.'+i,n=(t==='武蘊'?'武韻':t)+' '+(i+1)
  return '<div class="strip" id="slot'+w+t+i+'">'+field(q+'.name',n,t+'庫','placeholder="選擇或自行輸入"')+(w==='hero'&&x.name.trim()?btn(x.off?'重新套用':'卸下','toggle:'+q)+(x.off?'　<small>未套用</small>':''):'')+(x.gem?'<p>'+x.gem.lv+' 級 · '+active(x.gem)+' 條副詞條</p>'+btn('解除副詞條','detach:'+q):'')+fold('屬性變化（'+x.mods.length+'）',mods(q+'.mods'),'mod'+q)+ '</div>'}).join('')
@@ -806,7 +875,7 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示一位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示一位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -930,6 +999,7 @@ function update(e){
  value=n
  }
  put(p,value)
+ if(p.startsWith('hero.workshop.')){refresh();save();return}
  if(p==='hero.job')d.hero.stats={...baseFor(value)}
  if(p.startsWith('hero.skills.')&&p.endsWith('.name')&&e.type==='input')return
  if(p==='group'){
@@ -1004,7 +1074,7 @@ function safe(x,model){
  if(model.mods&&x.saved)out.saved={name:safe(x.saved.name,''),mods:safe(x.saved.mods,[mod()])}
  if(model.mods&&x.off===true)out.off=true
  if(model.mods&&x.gem)out.gem=safe(x.gem,gem(''))
- if('key' in model&&!aff.includes(out.key))throw Error()
+ if('key' in model&&!(model.key==='空孔'?stoneKeys:aff).includes(out.key))throw Error()
  if('lines' in model&&(out.lines.length!==8||out.lines[0].key!=='氣血上限'||!Number.isInteger(out.lv)||out.lv<1||out.lv>25))throw Error()
  return out
 }
