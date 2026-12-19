@@ -123,6 +123,8 @@ const ironAttack=Object.freeze({...naked,總評:44897,武蘊階段:4,氣血上�
 const schoolBases=Object.freeze({
  鐵衣:Object.freeze({...ironAttack,氣血上限:14596,氣盾:144,'傷害減免%':5,'怪物抵禦%':15,副本進攻能力:0,防守能力:599}),
  碎夢:naked,
+ 九靈:Object.freeze({...naked,總評:44368,武蘊階段:4,副本進攻能力:3440,身法:92,輕功:106,命中:100,會心:187,
+  '會心傷害%':155,格擋:76,外功格擋:76,內功格擋:76}),
  滄瀾:Object.freeze({...naked,總評:44927,副本進攻能力:3442,身法:94,耐力:92,幸運:30,命中:102,會心:190,
   怪物克制:0,'怪物克制%':0.9,防禦:672,外功防禦:672,內功防禦:672,格擋:78,外功格擋:78,內功格擋:78,
   會心抗性:673,抗外會心:673,抗內會心:673}),
@@ -268,7 +270,7 @@ function overview(){
  function block(title,keys){
   return '<div class="briefBlock"><div class="briefGrid">'+split(keys).map(k=>'<div class="line"><span>'+({氣血上限:'氣血',忽視元素抗性:'忽視抗性'}[k]||k)+'<em></em></span><output data-stat="'+k+'"></output></div>').join('')+'</div><h3>'+title+'</h3></div>'
  }
- return '<section class="brief">'+block('基礎','氣血上限 力量 氣海 根骨 身法 耐力')+block(attack,attack+' 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制')+block('防禦','外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦')+'</section>'
+ return '<section class="brief">'+block('基礎',attack==='內功攻擊'?'氣血上限 氣海 力量 根骨 身法 耐力':'氣血上限 力量 氣海 根骨 身法 耐力')+block(attack,attack+' 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制')+block('防禦','外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦')+'</section>'
 }
 function heroLabel(){return esc(d.hero.job)+(d.hero.job==='鐵衣'?'・'+esc(d.hero.stance):'')}
 function stancePicker(){
