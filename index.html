@@ -222,15 +222,16 @@ const move=(name='普通攻擊',count=0,total=0)=>({name,count,original:name,bas
 const timing={interval:0,first:0,hpWhen:'停用',hpLimit:30,hpBonus:0}
 const forgeSlots=[6,1,3,4,5,7],socketSlots=[[6,6],[0,4],[2,3],[4,3],[3,6],[7,4],[10,3],[11,3]]
 const enhanceKeys=['防禦 破防','防禦 破防','命中 元素抗性','氣血上限 元素攻擊','格擋 元素抗性 忽視元素抗性','格擋 元素抗性 忽視元素抗性','最小攻擊 最大攻擊 元素攻擊','最小攻擊 最大攻擊 會心抗性','會心 會心抗性','會心 會心抗性','命中 格擋','命中 格擋'].map(s=>split(s))
-const stoneKeys=['空孔','外功破防','外功防禦','攻擊','命中','會心','破防','元素攻擊','忽視元素抗性','破盾','氣血上限','防禦','格擋','氣盾','元素抗性','會心抗性','力量','氣海','身法','根骨','耐力','首領克制','流派克制','流派抵禦','最小攻擊','最大攻擊','治療強度']
+const stoneKeys=['空孔','外功破防','外功防禦','內功破防','內功防禦','攻擊','命中','會心','破防','元素攻擊','忽視元素抗性','破盾','氣血上限','防禦','格擋','氣盾','元素抗性','會心抗性','力量','氣海','身法','根骨','耐力','首領克制','流派克制','流派抵禦','最小攻擊','最大攻擊','治療強度']
 const jadeGroups=[['攻擊',[6,7,10,11]],['防禦',[0,3,4,2]]]
 const jadeType=i=>jadeGroups.find(([,ids])=>ids.includes(i))?.[0]
 const jadeName=n=>typeof n==='string'?n.trim().slice(0,36):''
 const jadeLevel=n=>Number.isInteger(n)&&n>=1&&n<=6?n:1
-// 名稱、截圖等級、攻防各自的屬性／當前值／升一級增量。缺增量時只能按等級平均估算。
+// 名稱、截圖等級、攻防各自的屬性／當前值／升一級增量。可另指定已確認的各級數值。
 const jadeSource=[
  ['臨風青玉',1,['忽視元素抗性',112,112],['耐力',28,23]],
- ['太湖玉',1,['外功破防',62,62],['外功防禦',124,124]],
+ ['太湖玉',1,['外功破防',62,62],['外功防禦',124,124,{1:124,2:248,4:496}]],
+ ['峨眉玉',2,['內功破防',124,62],['內功防禦',248,124]],
  ['蒼嶺玉',2,['流派克制',136,68],['流派抵禦',136,68]],
  ['碧水玉',1,['攻擊',31,44],['氣血上限',665,665]],
  ['紫金玉',3,['破盾',111,37],['氣血上限',1995,665]],
@@ -238,24 +239,23 @@ const jadeSource=[
  ['青嵐玉符',2,['會心',75,44],['會心抗性',75,44]],
  ['清霜玉笏',1,['攻擊',68,68],['氣血上限',1094,1094]],
  ['丹霞玉',3,['命中',69,19],['格擋',69,19]],
- ['藏鋒玉玦',3,null,['元素抗性',105]]
+ ['藏鋒玉玦',1,null,['元素抗性',31,37,{1:31,3:105}]]
 ]
 const jadeValues=[],jadeSets=[]
 for(const [name,at,atkRow,defRow] of jadeSource){
  for(const [kind,entry] of [['攻擊',atkRow],['防禦',defRow]]){
   if(!entry)continue
-  const [key,current,step]=entry
+  const [key,current,step,known] = entry
   for(let level=1;level<=6;level++){
-   if(step==null&&level!==at&&level!==1)continue
-   const val=step==null?current*level/at:current+(level-at)*step
-   const estimated=level!==at&&(level!==at+1||step==null)
+   const val=known?.[level]??(current+(level-at)*step)
+   const estimated=known?known[level]==null:level!==at&&level!==at+1
    jadeValues.push({name,kind,key,level,val,estimated,step})
   }
  }
 }
 function jadeGuide(){
- const cell=r=>r?r.key+' +'+r.val+(r.estimated?'（估）':'')+(r.step==null?' · 增量待補':' · 每級 +'+r.step):'待補'
- return fold('玉石圖鑑　·　1 級與升級增量','<p>每級沿用截圖的升級增量。「估」表示回推或延伸試算，已計入面板。藏鋒玉玦僅見 3 級防禦，1 級暫按 105 ÷ 3 估算。自訂值優先。</p>'+jadeSource.map(([name])=>{
+ const cell=r=>r?r.key+' +'+r.val+(r.estimated?'（估）':'')+(r.name==='藏鋒玉玦'?' · 平均每級 +37（估）':' · 每級 +'+r.step):'待補'
+ return fold('玉石圖鑑　·　1 級與升級增量','<p>每級沿用截圖的升級增量。「估」表示回推或延伸試算，已計入面板。藏鋒玉玦的全元素抗性已確認 1 級 +31、3 級 +105，其餘等級暫按平均每級 +37 估算。自訂值優先。</p>'+jadeSource.map(([name])=>{
   const base=kind=>jadeValues.find(r=>r.name===name&&r.level===1&&r.kind===kind)
   return '<div class="shopCard"><b>'+name+'</b><div>攻擊部位　'+cell(base('攻擊'))+'</div><div>防禦部位　'+cell(base('防禦'))+'</div></div>'
  }).join(''),'jadeGuide')
@@ -762,12 +762,13 @@ function jadePlan(work,i){
   const match=r=>r.kind===kind&&r.name===name&&r.level===level
   const local=work.records.filter(match),effects=local.length?local:jadeValues.filter(match)
   if(!effects.length)return '此級數值待補，未計入'
-  const external=attackKey(d.hero.job)==='外功攻擊'
+  const style=attackKey(d.hero.job).slice(0,2)
+  const specific=r=>['外功破防','內功破防'].includes(r.key)
   for(const r of effects){
-   if(r.key!=='外功破防')mods.push(r)
-   else if(external)mods.push({...r,key:'破防'})
+   if(!specific(r))mods.push(r)
+   else if(r.key.startsWith(style))mods.push({...r,key:'破防'})
   }
-  return (local.length?'自訂 · ':'')+effects.map(r=>r.key+' +'+r.val+(r.estimated?'（估）':'')+(r.key==='外功破防'&&!external?' · 內功未計入':'')).join('、')
+  return (local.length?'自訂 · ':'')+effects.map(r=>r.key+' +'+r.val+(r.estimated?'（估）':'')+(specific(r)&&!r.key.startsWith(style)?' · '+style+'未計入':'')).join('、')
  })
  const rules=jadeSets.filter(r=>(!r.slots||r.slots.includes(i))&&(!r.kind||r.kind===kind))
  const active=[]
