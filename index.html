@@ -245,8 +245,8 @@ const jadeValues=[],windJade='臨風青玉'
 const windSlot=i=>i===3||i===6
 const specialHole=(i,j)=>windSlot(i)&&j===5
 const jadeSets=[]
-function soul(slot,title,names,stats,seen,extra=false,partial=false){
- jadeSets.push({slot,title,names:split(names),stats,seen,extra,partial})
+function soul(slot,title,names,stats,seen,extra=false){
+ jadeSets.push({slot,title,names:split(names),stats,seen,extra})
 }
 soul(6,'梅映雪','峨眉玉 碧水玉 青嵐玉符',{攻擊:75},[3,4])
 soul(6,'寒梅映雪','峨眉玉 碧水玉 蒼嶺玉 青嵐玉符',{攻擊:75,身法:12.5},[1,2])
@@ -258,8 +258,11 @@ soul(2,'觀山月','太湖玉 峨眉玉 清霜玉笏',{內功防禦:162,氣血�
 soul(4,'凝碧波','蒼嶺玉 紫金玉 清霜玉笏',{外功防禦:162,氣血上限:1025},[2,3])
 soul(3,'鎮嶽擎','丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860},[2,3])
 soul(3,'鎮嶽擎霄','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符',{氣血上限:2860,耐力:12.5},[1,2])
-soul(3,'鎮嶽擎霄漢','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符 清霜玉笏',{氣血上限:2860,耐力:12.5},[],false,true)
-soul(3,'臨風青玉專孔',windJade,{攻擊:91},[2],true)
+soul(3,'鎮嶽擎霄漢','碧水玉 丹霞玉 蒼嶺玉 青嵐玉符 清霜玉笏',{氣血上限:2860,耐力:12.5,元素抗性:43},[1,2])
+soul(3,'銜煙雨',windJade,{攻擊:91},[2,3],true)
+soul(7,'柳扶風','峨眉玉 丹霞玉 清霜玉笏',{會心:28},[3,4])
+soul(7,'垂柳扶風','峨眉玉 丹霞玉 清霜玉笏 乘風玉龍',{會心:28,氣血上限:870,氣海:6},[2,3])
+for(const ring of [10,11])soul(ring,'醉春風','峨眉玉 丹霞玉 藏鋒玉玦',{命中:62,格擋:68},[3,4])
 
 for(const [name,at,atkRow,defRow] of jadeSource){
  for(const [kind,entry] of [['攻擊',atkRow],['防禦',defRow]]){
@@ -817,7 +820,7 @@ function jadePlan(work,i){
   const effects=Object.entries(rule.stats).map(([key,rate])=>({key,val:Math.round(rate*level)}))
   mods.push(...effects)
   const label=rule.title+' '+level+' 級'+(rule.seen.includes(level)?'':'（估）')
-  active.push(label+'　'+effects.map(m=>m.key+' +'+m.val).join('、')+(rule.partial?' · 第五顆額外效果待補':''))
+  active.push(label+'　'+effects.map(m=>m.key+' +'+m.val).join('、'))
  }
  return {rows,mods,active,summary:[...active,...(!main?[rules.length?'一般玉魂尚未湊齊':'玉魂組合待補']:[]),...hints.reverse()].join('\n')}
 
