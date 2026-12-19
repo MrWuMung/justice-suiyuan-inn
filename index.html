@@ -112,6 +112,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .jadeRow small:empty{display:none}
 .jadeSpecial{margin-top:14px;padding:9px;border:1px solid #8a739f;border-radius:9px;background:#322841;color:#efdafa}.jadeSpecial .jadeRow{margin-top:5px}.jadeSet{white-space:pre-line;line-height:1.75;border-top:1px solid #36565d;margin-top:12px;padding-top:10px;color:#efce92;font-size:13px;overflow-wrap:anywhere}
 .jadeSet{display:grid;gap:8px}.soulItem{padding:10px;background:#0a2229;border:1px solid #34545a;border-radius:8px;color:#c5d5d8}.soulTitle,.soulList{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.soulTitle{justify-content:space-between;margin-bottom:3px}.soulTitle b{font-size:14px}.soulList{margin-top:7px}.soulStone{color:#a9bdc2;background:#142f37;padding:2px 6px;border-radius:5px;border:1px solid #365159}.soulItem.live{border-color:#ab8952;background:#2b2a20;color:#ffe1aa}.soulItem.live b{color:#ffda86}.soulStone.fitted,.shopCard .jadeRow select:first-of-type:has(option:checked:not([value=""])){background:#124943;border-color:#50ac9e;color:#abffdf;font-weight:600}.soulItem.muted{background:#122328;border-color:#334045;color:#89979c}.soulItem.muted .soulStone{background:#202f34;border-color:#3e4b50;color:#97a4a9}.soulItem.muted .fitted{color:#b2bec1}
+.soulList .soulQuick{margin:0 0 0 auto;padding:5px 10px;font-size:13px;line-height:1.6;color:#ffe6ad;border:1px solid #ab8952;background:#3c3526}.soulList .soulQuick:hover:not(:disabled){background:#614b28}.soulList .soulQuick:disabled{color:#9ed5bd;border-color:transparent;background:transparent;cursor:default}
 .jadeEdit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));align-items:end;gap:8px}
 .jadeEdit label{display:block}
 .jadeRecord{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;overflow-wrap:anywhere;border-bottom:1px solid #36565d;padding:6px 0}
@@ -823,10 +824,29 @@ function jadePlan(work,i){
  }
  return {rows,mods,active,sets,summary:active.join('\n')}
 }
+function equipSoul(work,index){
+ const rule=jadeSets[index]
+ if(!rule)return false
+ const status=jadePlan(work,rule.slot).sets.find(s=>s.rule===rule)
+ if(!status||status.dim||status.on)return false
+ const pool=work.stones[rule.slot].filter((_,j)=>specialHole(rule.slot,j)===rule.extra)
+ const keep=new Set(),missing=[]
+ for(const name of rule.names){
+  const found=pool.filter(t=>t.name===name).sort((a,b)=>b.level-a.level)[0]
+  if(found)keep.add(found)
+  else missing.push(name)
+ }
+ const cost=t=>t.name?t.level:0
+ const free=pool.filter(t=>!keep.has(t)).sort((a,b)=>cost(a)-cost(b))
+ if(free.length<missing.length)return false
+ missing.forEach((name,j)=>Object.assign(free[j],{name,level:1}))
+ return true
+}
 function jadeSetView(plan){
  return plan.sets.map(({rule,levels,level,preview,on,dim,text,pending})=>{
   const chips=rule.names.map((name,j)=>'<span class="soulStone'+(levels[j]?' fitted':'')+'">'+(levels[j]?'✓ ':'')+esc(name)+(levels[j]?' '+levels[j]+'級':'')+'</span>').join('')
-  return '<section class="soulItem'+(on?' live':dim?' muted':'')+'"><div class="soulTitle"><b>'+esc(rule.title)+(on?'（啟用）':'（未啟用）')+'</b><span>'+(preview?'預覽 ':'')+level+' 級</span></div><div>'+esc(text)+(pending?' · 五維數值待核對':'')+'</div><div class="soulList" aria-label="所需玉石">'+chips+'</div></section>'
+  const quick=dim?'':'<button class="soulQuick" data-act="equipSoul:'+jadeSets.indexOf(rule)+'" aria-label="'+shopLabel(rule.slot)+' '+esc(rule.title)+' 一鍵啟用" '+(on?'disabled':'')+'>'+(on?'已啟用':'一鍵啟用')+'</button>'
+  return '<section class="soulItem'+(on?' live':dim?' muted':'')+'"><div class="soulTitle"><b>'+esc(rule.title)+(on?'（啟用）':'（未啟用）')+'</b><span>'+(preview?'預覽 ':'')+level+' 級</span></div><div>'+esc(text)+(pending?' · 五維數值待核對':'')+'</div><div class="soulList" aria-label="所需玉石">'+chips+quick+'</div></section>'
  }).join('')
 }
 const shopLabel=i=>i===3?'胸甲':slots[i]
@@ -893,7 +913,7 @@ function jadeCard(work,i){
 }
 function jadeView(work,grid){
  const editor='<p>可先登錄實測值。同名、同級、同類部位共用一筆數值，重複登錄可更新。自訂資料只保存在你的配裝中。</p><div class="jadeEdit"><label>玉石名稱<input id="jadeNew" list="jadeNames" maxlength="36"></label><label>部位類型<select id="jadeKind">'+jadeOptions(['攻擊','防禦'],'攻擊')+'</select></label><label>玉石等級<select id="jadeLevel">'+jadeLevels(1)+'</select></label><label>加成屬性<select id="jadeKey">'+jadeOptions(stoneKeys.slice(1).filter(k=>jadeStat(k)===k),'攻擊')+'</select></label><label>固定數值<input id="jadeValue" type="number" min="0" step="any"></label>'+btn('儲存數值','jadeSave')+'</div><div id="jadeError" role="status"></div>'+work.records.map((r,j)=>'<div class="jadeRecord"><span>'+esc(r.name)+' · '+r.level+' 級 · '+r.kind+'部位 · '+r.key+' +'+r.val+'</span>'+btn('移除','jadeDrop:'+j)+'</div>').join('')
- return '<p>選玉石與等級，選空孔可卸下。一般玉魂只啟動所需玉石最多的一組，等級取指定玉石的最低級。臨風青玉專孔可同時啟動額外效果。亮色勾選代表已鑲嵌，灰色套裝表示已被更多顆的組合取代。未湊齊時預覽 1 級效果。新玉石可從自訂數值新增。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
+ return '<p>一鍵啟用會保留已鑲嵌的指定玉石，用 1 級玉石補齊。優先使用空孔，孔位不足時會先替換等級最低的非指定玉石。選空孔可卸下。一般玉魂只啟動所需玉石最多的一組，等級取指定玉石的最低級。臨風青玉專孔可同時啟動額外效果。亮色勾選代表已鑲嵌，灰色套裝表示已被更多顆的組合取代。未湊齊時預覽 1 級效果。新玉石可從自訂數值新增。</p>'+jadeGuide()+'<datalist id="jadeNames">'+jadeNames(work)+'</datalist>'+fold('自訂玉石數值',editor,'jadeEditor')+jadeGroups.map(([title,ids])=>'<h3 class="jadeGroup">'+title+'部位<small>'+sum(ids.map(i=>work.stones[i].length))+' 孔</small></h3>'+grid(ids.map(i=>jadeCard(work,i)).join(''))).join('')
 }
 function refreshJades(i){
  const work=d.hero.workshop,plan=jadePlan(work,i)
@@ -1246,6 +1266,10 @@ document.onclick=e=>{
  }
  let command=e.target.closest('[data-act]')?.dataset.act;if(!command)return
  let [act,k,j]=command.split(':'),i=Number(k)
+ if(act==='equipSoul'){
+  if(equipSoul(d.hero.workshop,i)){render();save()}
+  return
+ }
  if(act==='jadeSave'){
   const work=d.hero.workshop
   const [r]=jadeRecords([{name:$('jadeNew').value,kind:$('jadeKind').value,level:+$('jadeLevel').value,key:$('jadeKey').value,val:+$('jadeValue').value}])
