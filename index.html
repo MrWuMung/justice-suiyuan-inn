@@ -22,6 +22,29 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .armory p{text-align:center;font-size:13px}
 @media(max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stats{grid-template-columns:1fr}.gear{max-width:238px}}
+.stats.overview{grid-template-columns:minmax(260px,1fr) minmax(0,2fr);max-width:1030px;margin:auto;gap:20px}
+.brief{display:grid;grid-template-rows:repeat(3,1fr);gap:8px;padding:0;background:none;border:0}
+.briefBlock{display:grid;grid-template-columns:minmax(0,1fr) 46px;background:linear-gradient(105deg,#102b36,#183e48);border:1px solid #39606b;border-radius:8px;overflow:hidden}
+.briefBlock h3{margin:0;display:grid;place-items:center;writing-mode:vertical-rl;letter-spacing:.32em;background:linear-gradient(#29545e,#23515c,#2c6066);width:100%;font-weight:500;color:#d1f5f1}
+.briefGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 7%;padding:12px 5%;align-content:space-evenly}
+.briefGrid .line{background:none;padding:4px 0;margin:0;gap:3px}
+.briefGrid .line span{font-size:clamp(15px,1.65vw,21px);color:#b8dedb}
+.briefGrid output{font-size:clamp(16px,1.8vw,23px);font-weight:400;color:#f0f7f6;text-align:right}
+.briefBlock:first-child .line:first-child{grid-column:1/-1;border-bottom:1px solid #477079;padding-bottom:10px}
+@media(max-width:800px){
+.stats.overview{grid-template-columns:1fr;gap:8px}
+.overview .armory{display:contents}
+.overview .schoolSwitch{grid-row:1}
+.overview .score{grid-row:2;margin:0;font-size:14px}
+.overview .score b{font-size:22px}
+.overview .brief{grid-row:3}
+.overview .armory p{margin:0}
+.briefBlock{grid-template-columns:minmax(0,1fr) 30px}
+.briefBlock h3{font-size:15px}
+.briefGrid{padding:7px 4%;column-gap:5%}
+.briefGrid .line{min-height:30px}
+.briefGrid .line span,.briefGrid output{font-size:clamp(12px,3.7vw,18px)}
+}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -92,7 +115,7 @@ const naked=Object.freeze({...Object.fromEntries(Object.keys(sample).map(k=>[k,0
  最小攻擊:386,最大攻擊:526,命中:101,會心:600,'會心傷害%':150,破盾:60,元素攻擊:50,破防:180,
  防禦:666,格擋:77,會心抗性:142,氣盾:120,元素抗性:40,外功防禦:666,內功防禦:666,外功格擋:77,內功格擋:77,抗外會心:142,抗內會心:142})
 const equipped=x=>!!x.name.trim()&&!x.off
-const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊',...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
+const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
 const gem=name=>({...item(name),lv:25,lines:split('氣血上限 攻擊 會心 破防 元素攻擊 防禦 格擋 會心抗性').map(mod)})
 const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂滅',20,319.22],['百裂千擊',146,272.94],['燼海焚蓮',9,197.75],['一夢千一',109,154.01],['碧血丹青',17,141.61],['尺斷驚濤',10,131.53],['內功·灼鋒淨域',117,81.95],['一夢千一·斬滅',415,81.15]]
@@ -110,7 +133,7 @@ function migrate(x){
 }
 const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({job:'碎夢',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>({version:3,hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,每力量攻擊:0,每氣海攻擊:0,每根骨氣血:0,每身法會心:0,每耐力防禦:0,競技倍率:100}})
-let d=fresh(),tab=0,mode='詳細屬性',baked=false
+let d=fresh(),tab=0,mode='主要屬性',baked=false
 const key='tide-character-3'
 try{let data=JSON.parse(localStorage.getItem(key));if(data?.version===3){if(!data.hero.locked&&!localStorage.getItem(key+'-before-lock'))localStorage.setItem(key+'-before-lock',JSON.stringify(data));d=migrate(data)}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(d));$('toast').textContent='已儲存於本機'}catch{$('toast').textContent='無法儲存，請匯出備份'}}
@@ -126,6 +149,8 @@ const unique=a=>[...new Set(a)],dl=(id,a)=>'<datalist id="'+id+'">'+unique(a).ma
 function add(s,k,v){if(k==='攻擊'){s.最小攻擊+=v;s.最大攻擊+=v}else{if(k==='全元素抗性')k='元素抗性';s[k]=(s[k]||0)+v}}
 function apply(s,mods){for(let m of mods)add(s,m.key,m.val)}
 function active(g){return 3+Math.floor(g.lv/5)}
+const attackKey=job=>['九靈','素問','龍吟','潮光','神相'].includes(job)?'內功攻擊':'外功攻擊'
+const pairs=[['防禦','外功防禦','內功防禦'],['格擋','外功格擋','內功格擋'],['會心抗性','抗外會心','抗內會心']]
 function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?naked:a.stats,s={...origin},z=d.calc
  if(who==='hero')for(const skill of a.skills)if(skill.name.trim())apply(s,skill.mods)
@@ -133,12 +158,16 @@ function total(who='hero',g=null){
  if(g){apply(s,g.mods);apply(s,g.lines.slice(0,active(g)))}
  if(a.points)for(let k in a.points)add(s,k,a.points[k])
  const delta=k=>(s[k]||0)-(origin[k]||0)
- add(s,'攻擊',delta('力量')*z.每力量攻擊+delta('氣海')*z.每氣海攻擊)
+ const attack=attackKey(a.job)
+ add(s,'攻擊',(s[attack]||0)+(attack==='外功攻擊'?delta('力量')*z.每力量攻擊:delta('氣海')*z.每氣海攻擊))
  add(s,'氣血上限',delta('根骨')*z.每根骨氣血);add(s,'會心',delta('身法')*z.每身法會心);add(s,'防禦',delta('耐力')*z.每耐力防禦)
- if(who==='hero')for(const [k,x,y] of [['防禦','外功防禦','內功防禦'],['格擋','外功格擋','內功格擋'],['會心抗性','抗外會心','抗內會心']]){
-  s[x]+=delta(k);s[y]+=delta(k)
- }
  if(who==='enemy'){add(s,'傷害減免%',a.額外減傷);add(s,'元素抗性',a.額外元素抗性);add(s,'會心抗性',a.額外會心抗性)}
+ for(const [k,x,y] of pairs){
+  if(who==='hero'){
+   s[x]+=delta(k);s[y]+=delta(k)
+   s[k]=(s[x]+s[y])/2
+  }else s[k]+=delta(attackKey(d.hero.job)==='外功攻擊'?x:y)
+ }
  return s
 }
 function target(){return d.target==='自訂木樁'?d.custom:d.raid}
@@ -200,9 +229,16 @@ function diamonds(){
   return '<button data-act="slot:'+i+'" style="--x:'+x*100/6+'%;--y:'+y*10+'%" title="'+esc(label)+'" aria-label="'+esc(label)+'" class="'+(i===6?'weapon ':'')+(equipped(item)?'on':'')+'"><svg aria-hidden="true" viewBox="0 0 48 48"><path fill-rule="evenodd" fill="currentColor" d="'+shape+'"/></svg></button>'
  }).join('')+'</div>'
 }
+function overview(){
+ const attack=attackKey(d.hero.job)
+ function block(title,keys){
+  return '<div class="briefBlock"><div class="briefGrid">'+split(keys).map(k=>'<div class="line"><span>'+({氣血上限:'氣血',忽視元素抗性:'忽視抗性'}[k]||k)+'<em></em></span><output data-stat="'+k+'"></output></div>').join('')+'</div><h3>'+title+'</h3></div>'
+ }
+ return '<section class="brief">'+block('基礎','氣血上限 力量 氣海 根骨 身法 耐力')+block(attack,attack+' 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制')+block('防禦','外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦')+'</section>'
+}
 function home(){
  let detail=mode==='詳細屬性'
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['詳細屬性','內外功明細'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(d.hero.job==='碎夢'?'碎夢空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p><div id="homeTotal"></div></section>'+statPanel('◇　基礎',Object.keys(base))+statPanel('⚔　攻擊',detail?Object.keys(atk):split('外功攻擊 最小攻擊 最大攻擊 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制'))+statPanel('♢　防禦',detail?Object.keys(def).slice(0,15):[...Object.keys(def).slice(15),'元素抗性','流派抵禦'])+'</div><p>總評和副本進攻能力只加計已填的評分詞條。五維轉換係數可在修行配點設定。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+fold('修行配點　·　額外點數',group('hero.points',Object.keys(d.hero.points))+'<p>配點會加到基礎五維。請在下方填入每點轉換值，未確認者預設為 0。</p>'+group('calc',Object.keys(d.calc).slice(6,11)),'points')+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(d.hero.job==='碎夢'?'碎夢空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',Object.keys(base))+statPanel('⚔　攻擊',[attackKey(d.hero.job),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評和副本進攻能力只加計已填的評分詞條。五維轉換係數可在修行配點設定。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+fold('修行配點　·　額外點數',group('hero.points',Object.keys(d.hero.points))+'<p>外功以力量、內功以氣海換算額外攻擊。請在下方填入每點轉換值，未確認者預設為 0。</p>'+group('calc',Object.keys(d.calc).slice(6,11)),'points')+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -210,7 +246,7 @@ function rotation(){
  return '<div class="strip"><div class="row"><strong>第 '+(i+1)+' 項</strong>'+btn('移除','rm:'+i)+'</div><div class="two">'+field(p+'.name','技能名稱','技能庫')+field(p+'.count','手填次數')+field(p+'.kind','歸類',['自身','輔助'])+field(p+'.mode','計算方式',m.ref?['圖 5 參照','手填倍率']:['手填倍率'])+'</div>'+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+(m.baseCount||1)+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i)+'</div>'}).join('')+'</div><div class="tabs">'+btn('＋ 新增技能','addSkill')+btn('載入圖 5 碎夢範例','template')+btn('改用本職技能組','class')+'</div>'
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
-function settings(){return fold('試算公式與可調參數','<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>物理段使用平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，轉換係數請在首頁修行配點填入。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
+function settings(){return fold('試算公式與可調參數','<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>攻擊段使用職業平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，轉換係數請在首頁修行配點填入。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
 function ring(n,x){return '<div class="ring" style="--p:'+pct(x)+'"><div>'+pct(x)+'<small>'+n+'</small></div></div>'}
 const duration=240
 const lifeAt=s=>100*(duration-Math.max(0,Math.min(duration,s)))/duration
@@ -275,12 +311,11 @@ function refresh(){
  let a=total()
  if(tab===0){
  $('rating').textContent=fmt(a.總評)
- $('homeTotal').innerHTML=['氣血上限','平均攻擊','破防','會心','元素攻擊','防禦'].map(k=>'<div class="line"><span>'+k+'</span><strong>'+fmt(k==='平均攻擊'?(a.最小攻擊+a.最大攻擊)/2:a[k])+'</strong></div>').join('')
- const value=(o,k)=>k==='外功攻擊'?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
+ const value=(o,k)=>k===attackKey(d.hero.job)?(o.最小攻擊+o.最大攻擊)/2:o[k]||0
  const number=(x,k)=>x.toLocaleString('zh-TW',{minimumFractionDigits:k==='移動速度'?1:0,maximumFractionDigits:3})+(k.endsWith('%')?'%':'')
  document.querySelectorAll('[data-stat]').forEach(el=>{
   let k=el.dataset.stat,v=value(a,k),diff=v-value(naked,k)
-  el.textContent=number(v,k)
+  el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
   el.previousElementSibling.querySelector('em').textContent=diff?(diff>0?'+':'')+number(diff,k):''
  })
  }else if(tab<4)$('result').innerHTML=!valid(a)?'<section>請回首頁確認最小攻擊不高於最大攻擊、氣血大於零、會心傷害至少 100%。</section>':tab===1?raidReport():tab===2?duelReport():comparison()
