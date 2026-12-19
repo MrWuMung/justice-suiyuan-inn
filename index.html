@@ -54,6 +54,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .roll{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 36px;align-items:center;gap:6px;margin:8px 0}.roll>*{margin:0}.roll button:disabled{opacity:.35}
 .kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}.kit button{display:grid;grid-template-columns:4em 1fr auto;text-align:left;gap:6px;align-items:center;overflow-wrap:anywhere}.kit button span:last-child{color:#99d7ca}
 @media(max-width:700px){#picker{inset:auto 0 0!important;width:100%;max-height:85dvh;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}#picker input,#picker select{font-size:16px}}
+.relic .row{display:flex;justify-content:space-between;line-height:1.55;margin:0;gap:6px}.relic .gearMeta{font-size:14px;margin-bottom:4px}.relic .gearMeta:not(:first-child),.relic .ignoreSum{border-top:1px solid #47717488;margin-top:7px;padding-top:7px}.relic strong{font-weight:500;color:#e8f5ff}.relic .ignoreSum strong{color:#fadd9c}.relic .gearMeta:nth-of-type(n+2){color:#dfbefc}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -253,13 +254,32 @@ function mods(p){
 }
 // 每筆裝備以永久 id 識別。fixed 是面板固定加值，rolls 列出可變詞條。
 const part=i=>slots[i].replace(/[一二]$/,'')
+const relics=[
+ {id:'tianya-137',slot:'鞋子',name:'天涯客·行山踏海履（137階）',use:'競技',effect:'坦途',
+  fixed:{格擋:1249,元素抗性:1214,忽視元素抗性:504},bonus:{流派抵禦:2800},affixes:{耐力:211,氣盾:2056,氣血上限:31676,忽視元素抗性:732}},
+ {id:'tianya-139',slot:'鞋子',name:'天涯客·行山踏海履（139階）',use:'競技',effect:'坦途',
+  fixed:{格擋:1336,元素抗性:1299,忽視元素抗性:540},bonus:{流派抵禦:3000},affixes:{耐力:226,氣盾:2200,氣血上限:33893,忽視元素抗性:783}},
+ {id:'yunjiao-137',slot:'戒指',name:'雲皎·蜃影鳴環（137階）',use:'競技',effect:'蜃影',
+  fixed:{命中:2373,格擋:749},bonus:{破防:1300,忽視元素抗性:440},affixes:{身法:211,流派克制:2827,氣血上限:31676,忽視元素抗性:732}},
+ {id:'yunjiao-139',slot:'戒指',name:'雲皎·蜃影鳴環（139階）',use:'競技',effect:'蜃影',
+  fixed:{命中:2539,格擋:801},bonus:{破防:1400,忽視元素抗性:480},affixes:{身法:226,流派克制:3025,氣血上限:33893,忽視元素抗性:783}},
+ {id:'fumo-137',slot:'戒指',name:'浮墨·千帆無恨戒（137階）',use:'通用',effect:'濯浪',
+  fixed:{命中:2373,格擋:749},bonus:{會心:850},affixes:{身法:211,技巧克制:2709,氣血上限:31676,忽視元素抗性:732}}
+]
+function relicView(e){
+ const names={命中:'內外功命中各',格擋:'內外功格擋各',氣盾:'所有氣盾'}
+ const group=(title,data)=>'<div class="gearMeta">'+title+'</div>'+Object.entries(data).map(([k,v])=>'<div class="row"><span>'+(names[k]||k)+'</span><strong>+'+fmt(v)+'</strong></div>').join('')
+ const ignore=fixedMods(e).filter(m=>m.key==='忽視元素抗性')
+ return '<div class="relic">'+group(e.use+' · 基礎屬性（唯讀）',e.fixed)+group('獨珍 · '+e.effect,e.bonus)+group('固定詞綴',e.affixes)+(ignore.length>1?'<div class="row ignoreSum"><span>忽視元素抗性合計</span><strong>+'+fmt(sum(ignore.map(m=>m.val)))+'</strong></div>':'')+'</div>'
+}
 const equipmentBook=[
+ ...relics,
  ...unique(slots.map((_,i)=>part(i))).map(slot=>({id:'base-'+slot,slot,name:'固定'+slot+'（待補）',fixed:{}})),
  {id:'roll-ring',slot:'戒指',name:'隨機戒指',fixed:{},rolls:aff},
  {id:'roll-weapon',slot:'武器',name:'隨機武器',fixed:{},rolls:aff}
 ]
 const lookup=(i,id)=>equipmentBook.find(e=>e.slot===part(i)&&e.id===id)
-const fixedMods=e=>Object.entries(e.fixed).map(([key,val])=>({key,val}))
+const fixedMods=e=>[e.fixed,e.bonus,e.affixes].filter(Boolean).flatMap(o=>Object.entries(o)).map(([key,val])=>({key,val}))
 const randomPart=e=>!!e?.rolls&&['戒指','武器'].includes(e.slot)
 function ringBusy(items,i){
  return part(i)==='戒指'&&items.some((x,j)=>j!==i&&part(j)==='戒指'&&equipped(x)&&randomPart(lookup(j,x.id)))
@@ -279,7 +299,7 @@ const picker=$('picker')
 function pickSlot(w,i,anchor){
  const items=d[w].load.裝備,x=items[i]
  const old=x.saved||(!x.id&&(x.name||x.mods.length)?{name:x.name||'舊版配置',mods:x.mods}:null)
- const options=equipmentBook.filter(e=>e.slot===part(i))
+ const options=equipmentBook.filter(e=>e.slot===part(i)&&(e.id===x.id||!e.id.startsWith('base-')||!relics.some(r=>r.slot===e.slot)))
  if(old)options.push({name:'舊版 · '+old.name,id:'old',slot:part(i),fixed:{}})
  pickState={items,i,old,options,anchor,rolls:structuredClone(randomPart(lookup(i,x.id))?x.mods:x.cachedRolls||[])}
  picker.innerHTML='<form><div class="row"><h3 id="pickTitle">◆　'+slots[i]+'</h3><button type="button" data-close>取消</button></div><label>穿戴裝備<select id="pickName"><option value="">未裝備</option>'+
@@ -305,7 +325,7 @@ function drawGear(){
  let html=ringBusy(items,i)?'<p>隨機戒指已穿戴在'+slots[i===10?11:10]+'，請先卸下。</p>':''
  if(e){
   const fixed=e.id==='old'?old.mods:fixedMods(e)
-  html+='<div class="gearMeta">固定屬性　·　唯讀</div>'+(fixed.length?fixed.map(m=>'<div class="row"><span>'+esc(m.key)+'</span><strong>'+esc(String(m.val))+'</strong></div>').join(''):'<p>固定數值待補，暫不加計。</p>')
+  html+=e.bonus?relicView(e):'<div class="gearMeta">固定屬性　·　唯讀</div>'+(fixed.length?fixed.map(m=>'<div class="row"><span>'+esc(m.key)+'</span><strong>'+esc(String(m.val))+'</strong></div>').join(''):'<p>固定數值待補，暫不加計。</p>')
   if(randomPart(e)){
    if(!rolls.length)rolls.push(mod(e.rolls[0]))
    html+='<div class="gearMeta">隨機詞條</div>'+rolls.map((m,j)=>'<div class="roll"><select aria-label="隨機屬性 '+(j+1)+'">'+e.rolls.map(k=>'<option '+(m.key===k?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><input aria-label="隨機數值 '+(j+1)+'" type="number" inputmode="decimal" required step="any" min="0" max="1000000000" value="'+m.val+'"><button type="button" aria-label="移除詞條 '+(j+1)+'" '+(rolls.length===1?'disabled':'')+'>−</button></div>').join('')+'<button type="button" id="addRoll">＋ 隨機詞條</button>'
