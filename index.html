@@ -120,9 +120,15 @@ const naked=Object.freeze({...Object.fromEntries(Object.keys(sample).map(k=>[k,0
 const ironAttack=Object.freeze({...naked,總評:44897,武蘊階段:4,氣血上限:13473,耐力:92,會心:188,副本進攻能力:3452,
  防禦:1622,外功防禦:1622,內功防禦:1622,會心抗性:143,抗外會心:143,抗內會心:143,
  怒氣:0,怒氣上限:300,攻擊速度:1,攻擊範圍:1,內功最小攻擊:386,內功最大攻擊:526})
+const tianwen=Object.freeze({...naked,總評:44522,武蘊階段:4,副本進攻能力:3377,氣血上限:9628,身法:92,
+ 最小攻擊:356,最大攻擊:496,命中:76,會心:147,破盾:0,元素攻擊:20,元素抗性:0,氣盾:680,
+ 防禦:546,外功防禦:546,內功防禦:546,格擋:76,外功格擋:76,內功格擋:76,
+ 會心抗性:72,抗外會心:72,抗內會心:72,'怪物克制%':20,技能增強:1500,技能減免:1500})
+const suxin=Object.freeze({...tianwen,副本進攻能力:0,副本治療能力:19644,治療強度:937,
+ 防禦:985,外功防禦:985,內功防禦:985,氣盾:1030,'怪物克制%':0})
 const schoolBases=Object.freeze({
  鐵衣:Object.freeze({...ironAttack,氣血上限:14596,氣盾:144,'傷害減免%':5,'怪物抵禦%':15,副本進攻能力:0,防守能力:599}),
- 碎夢:naked,
+ 碎夢:naked,素問:tianwen,
  潮光:Object.freeze({...naked,總評:43912,副本進攻能力:3446,會心:188,武蘊等級:0,武蘊階段:0}),
  九靈:Object.freeze({...naked,總評:44368,武蘊階段:4,副本進攻能力:3440,身法:92,輕功:106,命中:100,會心:187,
   '會心傷害%':155,格擋:76,外功格擋:76,內功格擋:76}),
@@ -134,9 +140,9 @@ const schoolBases=Object.freeze({
   防禦:672,外功防禦:672,內功防禦:672,會心抗性:143,抗外會心:143,抗內會心:143,
   '技能增強%':2,副本進攻能力:3448})
 })
-const baseFor=(job,stance=d.hero.stance)=>job==='鐵衣'&&stance==='破'?ironAttack:Object.hasOwn(schoolBases,job)?schoolBases[job]:naked
+const baseFor=(job,stance=d.hero.stance,suMode=d.hero.suMode)=>job==='素問'&&suMode==='素心'?suxin:job==='鐵衣'&&stance==='破'?ironAttack:Object.hasOwn(schoolBases,job)?schoolBases[job]:naked
 const equipped=x=>!!x.name.trim()&&!x.off
-const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','防守能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
+const slots=split('頭盔 護腕 手套 衣服 腰帶 鞋子 武器 項鍊 手鐲一 手鐲二 戒指一 戒指二'),types=split('裝備 特質 內功 武蘊'),aff=['攻擊','外功攻擊','內功攻擊',...Object.keys(def).slice(15),...Object.keys(atk),...Object.keys(def).slice(0,15),'氣血上限','氣血回復','力量','氣海','身法','根骨','耐力','總評','副本進攻能力','防守能力','治療強度','副本治療能力','移動速度','幸運','輕功','抵禦','全元素抗性','會心率%','命中率%'],listOf=t=>db.filter(a=>a[0]===t).map(a=>a[1]),array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),mod=(key='攻擊')=>({key,val:0}),item=(name='')=>({name,mods:[]})
 const gear=()=>Object.fromEntries(types.map((t,i)=>[t,array([12,6,6,4][i],()=>item())]))
 const gem=name=>({...item(name),lv:25,lines:split('氣血上限 攻擊 會心 破防 元素攻擊 防禦 格擋 會心抗性').map(mod)})
 const ref=[['荊軻·影絕',146,474.50],['無盡·絕',83,346.48],['無盡·寂滅',20,319.22],['百裂千擊',146,272.94],['燼海焚蓮',9,197.75],['一夢千一',109,154.01],['碧血丹青',17,141.61],['尺斷驚濤',10,131.53],['內功·灼鋒淨域',117,81.95],['一夢千一·斬滅',415,81.15]]
@@ -148,12 +154,13 @@ function migrate(x){
   for(const items of Object.values(x.hero.load))for(const v of items)if(!v.name.trim()&&(v.mods.length||v.gem))v.name=v.gem?.name||'自訂配置'
  }
  x.hero.stance=x.hero.stance==='破'?'破':'御'
- x.hero.stats={...baseFor(x.hero.job,x.hero.stance)}
+ x.hero.suMode=x.hero.suMode==='素心'?'素心':'天問'
+ x.hero.stats={...baseFor(x.hero.job,x.hero.stance,x.hero.suMode)}
  x.hero.locked=true
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return x
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({job:'碎夢',stance:'御',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>({version:3,hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100}})
 let d=fresh(),tab=0,mode='主要屬性',baked=false
 const key='tide-character-3'
@@ -271,10 +278,12 @@ function overview(){
  function block(title,keys){
   return '<div class="briefBlock"><div class="briefGrid">'+split(keys).map(k=>'<div class="line"><span>'+({氣血上限:'氣血',忽視元素抗性:'忽視抗性'}[k]||k)+'<em></em></span><output data-stat="'+k+'"></output></div>').join('')+'</div><h3>'+title+'</h3></div>'
  }
- return '<section class="brief">'+block('基礎',attack==='內功攻擊'?'氣血上限 氣海 力量 根骨 身法 耐力':'氣血上限 力量 氣海 根骨 身法 耐力')+block(attack,attack+' 破防 元素攻擊 忽視元素抗性 命中 會心 首領克制 流派克制')+block('防禦','外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦')+'</section>'
+ return '<section class="brief">'+block('基礎',attack==='內功攻擊'?'氣血上限 氣海 力量 根骨 身法 耐力':'氣血上限 力量 氣海 根骨 身法 耐力')+block(attack,attack+' 破防 元素攻擊 忽視元素抗性 命中 會心 '+(healing()?'治療強度':'首領克制')+' 流派克制')+block('防禦','外功防禦 內功防禦 外功格擋 內功格擋 抗外會心 抗內會心 元素抗性 流派抵禦')+'</section>'
 }
-function heroLabel(){return esc(d.hero.job)+(d.hero.job==='鐵衣'?'・'+esc(d.hero.stance):'')}
+const healing=()=>d.hero.job==='素問'&&d.hero.suMode==='素心'
+function heroLabel(){return esc(d.hero.job)+(d.hero.job==='素問'?'・'+d.hero.suMode:d.hero.job==='鐵衣'?'・'+esc(d.hero.stance):'')}
 function stancePicker(){
+ if(d.hero.job==='素問')return '<div class="stance" role="group" aria-label="素問模式">'+['天問','素心'].map(k=>'<button data-act="suMode:'+k+'" aria-pressed="'+(d.hero.suMode===k)+'">'+k+(k==='天問'?' · 輸出':' · 治療')+'</button>').join('')+'</div>'
  if(d.hero.job!=='鐵衣')return ''
  return '<div class="stance" role="group" aria-label="鐵衣姿態">'+['御','破'].map(k=>'<button data-act="stance:'+k+'" aria-pressed="'+(d.hero.stance===k)+'">'+k+(k==='御'?' · 防禦':' · 攻擊')+'</button>').join('')+'</div>'
 }
@@ -282,9 +291,10 @@ function home(){
  let detail=mode==='詳細屬性',basicKeys=Object.keys(base)
  const iron=d.hero.job==='鐵衣',guard=iron&&d.hero.stance==='御'
  if(iron)basicKeys.splice(1,0,'怒氣')
+ if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與進攻能力只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位更換裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def)):overview())+'</div><p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 function rotation(){
  return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
@@ -426,6 +436,9 @@ document.onclick=e=>{
  let [act,k,j]=command.split(':'),i=Number(k)
  if(act==='tab')return chooseTab(i)
  if(act==='view')mode=k
+ if(act==='suMode'&&d.hero.job==='素問'&&['天問','素心'].includes(k)){
+  d.hero.suMode=k;d.hero.stats={...baseFor('素問')}
+ }
  if(act==='stance'&&d.hero.job==='鐵衣'&&['御','破'].includes(k)){
   d.hero.stance=k;d.hero.stats={...baseFor('鐵衣',k)}
  }
