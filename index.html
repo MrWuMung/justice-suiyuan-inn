@@ -790,11 +790,13 @@ registerStages([0],["防禦", "破防"],[[10, 8, 10, 1031, 728], [10, 8, 7, 912,
 registerStages([2],["命中", "元素抗性"],[[10, 7, 7, 381, 296], [9, 8, 8, 402, 312]],[[90.8322514, 8.4216323, 12.497303, 16.9243293], [70.7229997, 6.663353, 9.6128591, 13.0504938]])
 registerStages([1],["防禦", "破防"],[[10, 6, 10, 793, 491], [10, 10, 6, 761, 471]],[[172.3023195, 16.1586098, 23.6944739, 31.6944739], [106.6635115, 10.0029689, 14.644175, 19.644175]])
 registerStages([4],["元素抗性", "忽視元素抗性"],[[10, 6, 8, 209, 216], [10, 10, 8, 237, 244]],[[48.6822139, 4.5607136, 7.0, 9.0888312], [50.8744622, 4.7702489, 7.0, 9.4278811]])
+registerStages([3],["氣血上限", "元素攻擊"],[[9, 9, 9, 16968, 129], [9, 10, 9, 17472, 133]],[[3528.4400135, 331.1078304, 504.0, 658.1766125], [26.2410772, 2.4647633, 4.0, 4.9528948]])
+registerStages([7],["攻擊", "會心抗性"],[[9, 7, 9, 116, 401], [9, 7, 10, 121, 418]],[[25.2291835, 2.3689422, 3.4929052, 5.0], [88.3345065, 8.2898571, 12.1509685, 17.0]])
+registerStages([5],["元素抗性", "忽視元素抗性"],[[8, 8, 8, 214, 220], [9, 8, 7, 209, 216]],[[49.5423256, 4.4020192, 6.7531708, 9.4020192], [50.8666666, 5.0983647, 6.9449374, 9.0983647]])
 registerStages([10, 11],["命中", "格擋"],[[7, 9, 6, 170, 155], [8, 9, 7, 182, 166], [9, 9, 8, 194, 177]],[[42.0764243, 4.0538565, 5.7633021, 7.9461435], [38.1504659, 3.7238399, 5.2361883, 7.2761601]])
 function stageInfo(work,i){
  if(work.legacy[i])return {bonus:work.boosts[i],status:''}
  const levels=work.stages[i], [one,two,a,b,c,six]=levels
- if(!stageRates[i])return {status:'缺強化截圖，未計入'}
  if(!levels.some(Boolean))return {status:'未強化'}
  if(one!==100||two!==100)return {status:'第 1、2 階須皆為 100%，未計入'}
  if((!a&&(b||c))||(!b&&c))return {status:'請先選擇前一階，未計入'}
@@ -896,7 +898,8 @@ function stageCard(i){
  const fields=levels.map((v,j)=>'<label>第 '+(j+1)+' 階<select aria-label="'+name+'第'+(j+1)+'階完美度" data-stage="'+i+'" data-rank="'+j+'">'+choices.map(n=>'<option value="'+n+'" '+(v===n?'selected':'')+'>'+(n?n+'%':'未強化')+'</option>').join('')+'</select></label>').join('')
  const presets=observedStages[i],old=Object.values(work.boosts[i]).some(Boolean)
  const rates=stageRates[i]
- const detail=rates?'<details id="stageRates'+i+'" class="stageRates"><summary>第 3～5 階每提升 10% 的推算加成</summary>'+Object.entries(rates).map(([key,r])=>'<div>'+key+'　'+r.slice(1).map(v=>'+'+Number(v.toFixed(2))).join(' ／ ')+'</div>').join('')+'</details>':''
+ const diff={3:'第 4 階 90% → 100% 時，氣血上限 +504、元素攻擊 +4。',7:'第 5 階 90% → 100% 時，攻擊 +5、會心抗性 +17。',5:'第 3～5 階由 90／80／70% 改為 80／80／80% 時，元素抗性 +5、忽視元素抗性 +4。',4:'第 4 階 60% → 100% 時，元素抗性與忽視元素抗性各 +28。'}[i]
+ const detail=rates?'<details id="stageRates'+i+'" class="stageRates"><summary>第 3～5 階每提升 10% 的推算加成</summary>'+(diff?'<p>實測差值　'+diff+'</p>':'')+Object.entries(rates).map(([key,r])=>'<div>'+key+'　'+r.slice(1).map(v=>'+'+Number(v.toFixed(2))).join(' ／ ')+'</div>').join('')+'</details>':''
  const preset=presets?'<select aria-label="'+name+'實測組合" data-preset="'+i+'"><option value="">套用實測組合</option>'+presets.map((r,j)=>'<option value="'+j+'">'+r.levels.slice(0,5).join(' / ')+'%</option>').join('')+'</select>':''
  return '<div class="shopCard" data-stage-card="'+i+'">'+shopHead(i)+'<div class="stageGrid">'+fields+'</div><div class="stageTools">'+preset+'<button data-clear-stage="'+i+'">清空</button>'+(old?'<button data-old-stage="'+i+'">沿用舊加成</button>':'')+'</div><div class="stageResult" aria-live="polite" id="stageResult'+i+'">'+stageSummary(i)+'</div>'+detail+'</div>'
 }
@@ -915,7 +918,7 @@ function workshopView(){
  const work=d.hero.workshop
  const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(stageCard).join('')
  const grid=html=>'<div class="shopGrid">'+html+'</div>'
- const boost=fold('裝備強化　·　12 個部位','<p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階待補，只計入前五階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。胸甲、鞋子、項鍊待補。換裝保留設定。</p>'+grid(cards),'heroEnhance')
+ const boost=fold('裝備強化　·　12 個部位','<p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階待補，只計入前五階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。12 個欄位均可套用實測組合。換裝保留設定。</p>'+grid(cards),'heroEnhance')
  const forge=fold('裝備打造　·　6 個部位',grid(forgeSlots.map(i=>'<div class="shopCard">'+shopHead(i)+'<small>打造效果待補</small></div>').join('')),'heroCraft')
  return boost+forge+fold('鑲嵌玉石　·　32 孔',jadeView(work,grid),'heroStones')
 }
