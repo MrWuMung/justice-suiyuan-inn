@@ -123,6 +123,7 @@ const ironAttack=Object.freeze({...naked,總評:44897,武蘊階段:4,氣血上�
 const schoolBases=Object.freeze({
  鐵衣:Object.freeze({...ironAttack,氣血上限:14596,氣盾:144,'傷害減免%':5,'怪物抵禦%':15,副本進攻能力:0,防守能力:599}),
  碎夢:naked,
+ 潮光:Object.freeze({...naked,總評:43912,副本進攻能力:3446,會心:188,武蘊等級:0,武蘊階段:0}),
  九靈:Object.freeze({...naked,總評:44368,武蘊階段:4,副本進攻能力:3440,身法:92,輕功:106,命中:100,會心:187,
   '會心傷害%':155,格擋:76,外功格擋:76,內功格擋:76}),
  滄瀾:Object.freeze({...naked,總評:44927,副本進攻能力:3442,身法:94,耐力:92,幸運:30,命中:102,會心:190,
@@ -315,7 +316,7 @@ function conditions(p,i){
 }
 function pve(){
  let p=d.target==='自訂木樁'?'custom':'raid'
- return '<div class="row raidTitle"><h2>副本木樁</h2>'+field('target','',['團本木樁，淨土','自訂木樁'])+'</div><div id="result"></div>'+fold('木樁屬性',(p==='custom'?field('custom.名稱','木樁名稱'):'')+group(p,Object.keys(dummy).slice(1))+'<div class="tabs">'+btn('還原淨土數值','resetRaid')+(p==='raid'?btn('複製為自訂木樁','clone'):'')+'</div>','wood')+fold('攜帶技能與血量條件　·　同步首頁',rotation(),'moves')+fold('額外增益','<div class="grid">'+field('buff.名稱','增益名稱')+field('buff.增傷','額外增傷 %')+field('buff.覆蓋率','覆蓋率 %')+'</div><p>只填尚未計入的增益。</p>','buff')+settings()
+ return '<div class="row raidTitle"><h2>副本木樁</h2>'+field('target','',['團本木樁，淨土','自訂木樁'])+'</div><div id="result"></div>'+fold('木樁屬性',(p==='custom'?field('custom.名稱','木樁名稱'):'')+group(p,Object.keys(dummy).slice(1))+'<div class="tabs">'+btn('還原淨土數值','resetRaid')+(p==='raid'?btn('複製為自訂木樁','clone'):'')+'</div>','wood')+fold('攜帶技能與血量條件　·　同步首頁',rotation(),'moves')+fold('額外增益','<div class="grid">'+field('buff.名稱','增益名稱')+field('buff.增傷','額外增傷 %')+field('buff.覆蓋率','覆蓋率 %')+'</div><p>只填尚未計入的增益。套用預設會替換名稱和增傷，覆蓋率請依實戰調整。</p><div class="tabs">'+btn('套用潮光「清泉·悟」53 級（+1.2%）','spring')+btn('停用增益','noBuff')+'</div><p>清泉沐浴期間造成的傷害提高 1.2%。</p>','buff')+settings()
 }
 function raidReport(){
  const r=raid(),rows=r.rows.slice().sort((a,b)=>b.value-a.value),share=m=>r.total?m.value/r.total:0
@@ -365,7 +366,7 @@ function refresh(){
  document.querySelectorAll('[data-stat]').forEach(el=>{
   let k=el.dataset.stat,v=value(a,k),diff=v-value(baseFor(d.hero.job),k)
   el.textContent=k==='氣血上限'&&mode==='主要屬性'?number(v,k)+' / '+number(v,k):number(v,k)
-  if(d.hero.job==='滄瀾'&&['武蘊等級','武蘊階段'].includes(k))el.textContent='待補'
+  if(['滄瀾','潮光'].includes(d.hero.job)&&['武蘊等級','武蘊階段'].includes(k))el.textContent='待補'
   if(k==='怒氣')el.textContent=v+'/'+a.怒氣上限
   if(k==='攻擊速度'||k==='攻擊範圍')el.textContent=v.toFixed(3)
   if(k==='內功攻擊區間')el.textContent=a.內功最小攻擊+'～'+a.內功最大攻擊
@@ -430,6 +431,8 @@ document.onclick=e=>{
  }
  if(act==='slot'){$('hero裝備').open=true;let el=$('slothero裝備'+i);el.scrollIntoView({block:'center'});el.querySelector('input').focus({preventScroll:true});return}
  if(act==='gotoMoves'){chooseTab(0);$('moves').open=true;$('moves').scrollIntoView({block:'start'});return}
+ if(act==='spring')Object.assign(d.buff,{名稱:'清泉·悟（53 級）',增傷:1.2})
+ if(act==='noBuff')d.buff.增傷=0
  if(act==='resetRaid'){d.raid={...dummy};d.target=dummy.名稱}
  if(act==='clone'){d.custom={...d.raid,名稱:'自訂木樁'};d.target='自訂木樁'}
  if(act==='plus')path(k).push(mod())
