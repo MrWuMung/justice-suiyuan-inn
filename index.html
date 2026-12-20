@@ -213,6 +213,20 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
  .starSheet.orbitNote{height:clamp(190px,34svh,320px);max-height:none;overscroll-behavior-y:contain;border-left:0;border-top:1px solid #7091b9}
  .starSheet.resting{background:linear-gradient(120deg,#142645,#233b5d);box-shadow:none}
 }
+#enhanceSet{margin:14px 0 18px;padding:clamp(8px,1.5vw,18px);background:linear-gradient(130deg,#152e36,#10202a);border:1px solid #456065;border-radius:14px;container-type:inline-size}
+#enhanceSet .setHeading,#enhanceSet h4,.setTitle,.setProgress{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.setHeading{font-size:18px;color:#ffdf9a;margin:0 0 12px}.setHeading b{font-size:15px}
+.setColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#enhanceSet section{background:none;border:0;padding:0;margin:0;display:grid;grid-template-rows:auto repeat(3,1fr);gap:6px;box-shadow:none}
+#enhanceSet h4{margin:0;padding:8px 12px;border-radius:7px;background:#29444a;color:#dbfffa}
+.setRow{border:1px solid #344d55;background:#0d202a;border-radius:9px;padding:10px 12px;color:#bad0d4;font-size:14px;line-height:1.6}
+.setTitle{margin-bottom:5px}.setTitle b{font-size:13px;margin-left:auto}.setTitle small{font-size:13px}
+.setProgress b{font-variant-numeric:tabular-nums;font-weight:500}.setProgress .met{color:#84e7c3}
+.setEffect{font-size:13px;margin-top:6px;color:#aac3c7}
+.setRow.effective{border-color:#c2a367;background:linear-gradient(110deg,#423728,#252b29)}
+.effective .setTitle,.effective .setEffect,#enhanceSet h4 b{color:#ffdd94}
+#enhanceSet p{margin:10px 2px 0;font-size:13px}
+@container(max-width:560px){.setColumns{grid-template-columns:1fr}#enhanceSet section{grid-template-rows:auto}.setRow{padding:9px}}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -1228,16 +1242,55 @@ function stageInfo(work,i){
  if(work.legacy[i])return {bonus:work.boosts[i],status:''}
  const levels=work.stages[i], [one,two,a,b,c,six]=levels
  if(!levels.some(Boolean))return {status:'未強化'}
- if(one!==100||two!==100)return {status:'第 1、2 階須皆為 100%，未計入'}
+ if(one!==100||two!==100)return {status:'單件加成須第 1、2 階皆為 100%，未計入單件屬性'}
  if((!a&&(b||c))||(!b&&c))return {status:'請先選擇前一階，未計入'}
  const sample=observedStages[i].find(r=>r.levels.slice(0,5).every((v,j)=>v===levels[j]))
  const bonus=sample?.bonus??Object.fromEntries(Object.entries(stageRates[i]).map(([k,[base,x,y,z]])=>
   [k,Math.round(base+(x*a+y*b+z*c)/10+1e-7)]))
  const status=sample?'截圖實測':i===8||i===9?'飾品公式推算':'依飾品比例推算'
- return {bonus,status:status+(six?' · 第 6 階未計入':'')}
+ return {bonus,status:status+(six?' · 第 6 階未計入單件屬性':'')}
 }
 function stageBonus(work,i){return stageInfo(work,i).bonus}
+const enhanceTiers=[
+ {tier:'一階',level:1,quality:100,points:6382,stats:{攻擊:425,元素攻擊:250,氣血上限:21000}},
+ {tier:'二階',level:4,quality:360,points:6834,stats:{攻擊:435,元素攻擊:300,氣血上限:22000}},
+ {tier:'三階',level:6,quality:450,points:7270,stats:{攻擊:440,元素攻擊:350,氣血上限:23000}}
+]
+function enhanceSet(work){
+ const pieces=work.stages.map((levels,i)=>{
+  let level=0,quality=0
+  if(!work.legacy[i])for(const n of levels){if(!n)break;level++;quality+=n}
+  return {level,quality}
+ })
+ let strength=0,perfect=0,score=0
+ const rows=enhanceTiers.map((t,j)=>{
+  const count=pieces.filter(v=>v.level>=t.level).length
+  const good=pieces.filter(v=>v.quality>=t.quality).length
+  if(count===12){
+   strength=j+1
+   score+=640
+   if(good===12){perfect=j+1;score+=t.points}
+  }
+  return {...t,count,good}
+ })
+ const stats={...(strength?{根骨:8,力量:8,氣海:8,耐力:8,身法:8}:{}),...(perfect?rows[perfect-1].stats:{})}
+ return {strength,perfect,score,stats,rows}
+}
+function enhanceView(work){
+ const {strength,perfect,score,rows}=enhanceSet(work)
+ const progress=(n,label)=>'<div class="setProgress"><span>'+label+'</span><b class="'+(n===12?'met':'')+'">'+n+' / 12 件</b></div>'
+ const column=(name,rank,quality)=>'<section><h4>'+name+'<b>'+(rank?rows[rank-1].tier:'未啟動')+'</b></h4>'+rows.map((t,j)=>{
+  const live=j+1===rank,done=j<rank
+  const effect=quality?Object.entries(t.stats).map(([k,v])=>k+' +'+v).join('　'):'根骨、力量、氣海、耐力、身法各 +8'
+  return '<div class="setRow '+(live?'effective':done?'passed':'')+'"><div class="setTitle"><strong>'+t.tier+'</strong><small>評分 +'+(quality?t.points:640)+'</small><b>'+(live?'生效中':done?'已覆蓋':'未達成')+'</b></div>'+
+   progress(t.count,'強化等級 +'+t.level)+(quality?progress(t.good,'完美度 '+t.quality+'%'):'')+'<div class="setEffect">'+effect+'</div></div>'
+ }).reverse().join('')+'</section>'
+ return '<div class="setHeading"><strong>強化套裝</strong><b>套裝評分 +'+score+'</b></div><div class="setColumns">'+column('全身強化',strength,false)+column('全身完美度',perfect,true)+'</div><p>兩組各取最高達成階級，屬性不疊加。評分累計所有已達成階級。每件從第 1 階連續計算，沿用舊加成的部位不計件數。</p>'
+}
 function applyWorkshop(s,work){
+ const set=enhanceSet(work)
+ add(s,'總評',set.score)
+ for(const [stat,v] of Object.entries(set.stats))add(s,stat,v)
  for(const id of activeCraftIds(d.hero.job)){
   const {manual,fixed,art,q}=craftStats(work[id],d.hero.job,id)
   if(art?.skill)s.項鍊強化={skill:art.skill,branches:art.branches,pct:2+2*q}
@@ -1347,6 +1400,7 @@ function editStages(i,levels,old=false){
  if(card){
   card.querySelectorAll('[data-rank]').forEach((el,j)=>el.value=levels[j])
   $('stageResult'+i).innerHTML=stageSummary(i)
+  $('enhanceSet').innerHTML=enhanceView(work)
  }
  refresh();save()
 }
@@ -1354,7 +1408,7 @@ function workshopView(){
  const work=d.hero.workshop
  const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(stageCard).join('')
  const grid=html=>'<div class="shopGrid">'+html+'</div>'
- const boost=fold('裝備強化　·　12 個部位','<p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階待補，只計入前五階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。12 個欄位均可套用實測組合。換裝保留設定。</p>'+grid(cards),'heroEnhance')
+ const boost=fold('裝備強化　·　12 個部位','<div id="enhanceSet">'+enhanceView(work)+'</div><p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階計入套裝條件，單件屬性暫算至第 5 階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。12 個欄位均可套用實測組合。換裝保留設定。</p>'+grid(cards),'heroEnhance')
  const forge=fold('裝備打造　·　6 個部位',activeCraftIds(d.hero.job).map(craftView).join(''),'heroCraft')
  return boost+forge+fold('鑲嵌玉石　·　32 孔',jadeView(work,grid),'heroStones')
 }
@@ -1591,7 +1645,7 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心傷害% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性可展開攻擊與怪物克制。斜線分隔點數與百分比，未提供的攻擊區間顯示「—」。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',['攻擊區間',...(healing()?['治療強度']:[]),...split('命中 會心 會心傷害% 破盾 元素攻擊 控制增強 流派克制 怪物克制 技巧克制 忽視元素抗性 破防 技能增強 增傷%')])+statPanel('♢　防禦',split('防禦 格擋 會心抗性 會心防禦% 氣盾 元素抗性 控制抗性 流派抵禦 怪物抵禦 首領抵禦 傷害減免% 技能減免 技能傷害減免%')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評包含強化套裝評分與已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p><small>空裝已含化境精通的氣血上限 +1,600、攻擊 +30，無須另加。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+fold('武韻 · 星樞羅盤',starMap(),'wuyun')+practice()+settings()
 }
 const dreamForms=[
  {name:'百裂千擊',label:'一般',rate:609,damage:281155,time:2.15,cd:5.82},
