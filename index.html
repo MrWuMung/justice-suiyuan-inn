@@ -265,11 +265,12 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .zRanks button[aria-pressed=true]{background:#ffe3ab;color:#162735;border-color:#ffe3ab}
 .zRanks button:disabled{opacity:.38;cursor:not-allowed}
 .zHint{margin:10px 0;color:#b8cfde;font-size:13px;line-height:1.55}
-.zSummary{color:#ffe6b5;line-height:1.55}
-#zhouGuide{background:none;border:0;box-shadow:none;margin:6px 0 0;padding:0}
-#zhouGuide summary{padding:6px 0;color:#c1e6fc;font-size:14px}
-.zTier{background:#13283c;padding:12px;border:1px solid #45617a;border-radius:9px;margin-top:7px}.zTier small{float:right}
-.zTier.zCurrent{border-color:#f0d39d}#zhouGuide p{font-size:14px;line-height:1.6;margin:6px 0;color:#d2e2ee}
+.zTier{background:#13283c;border:1px solid #577d91;border-radius:10px;padding:12px}
+.zTier strong{font-size:16px;color:#ffe6b5}.zTier small{float:right}
+#zhouPanel .zTier p{font-size:14px;line-height:1.65;margin:8px 0 0;color:#def1ff;padding-left:15px;position:relative}
+.zTier p:before{position:absolute;left:0;content:'◆';font-size:10px;top:4px;color:#8bc4d8}
+#zhouPanel .zTier p:first-of-type{color:#ffdfa4}
+#zhouPanel .zNote{font-size:12px;line-height:1.5;margin:8px 0 0;color:#b4d1db}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -813,7 +814,7 @@ const zhouPoints=[0,1600,3900,6500]
 let zhouFocus='金'
 function validZhou(v){
  const levels=elements.map(k=>v?.[k])
- return levels.every(n=>Number.isInteger(n)&&n>=0&&n<=3)&&levels.filter(Boolean).length<=3&&levels.filter(n=>n>1).length<=2
+ return levels.every(n=>Number.isInteger(n)&&n>=0&&n<=3)&&levels.filter(Boolean).length<=3&&levels.reduce((a,b)=>a+b,0)<=7
 }
 function readZhou(v){
  return Object.fromEntries(elements.map(k=>[k,validZhou(v)?v[k]:0]))
@@ -866,9 +867,10 @@ function zhouView(){
  const z=d.zhou,k=zhouFocus
  const icons=elements.map((e,i)=>'<button data-act="zhouPick:'+e+'" aria-pressed="'+(e===k)+'" aria-label="'+e+'周天，'+(z[e]?z[e]+' 階':'未啟用')+'" class="'+(z[e]?'lit':'')+'"><img alt="" src="'+zhouIcons[i]+'"><span>'+e+' · '+(z[e]||'–')+'</span></button>').join('')
  const ranks=[0,1,2,3].map(n=>'<button data-act="zhouSet:'+n+'" aria-pressed="'+(n===z[k])+'" '+(validZhou({...z,[k]:n})?'':'disabled')+'>'+(n?n+' 階':'停用')+'</button>').join('')
- const rows=[1,2,3].map(n=>'<div class="zTier '+(z[k]===n?'zCurrent':'')+'"><strong>'+k+' · '+n+' 階</strong><small>評分 +'+zhouPoints[n]+'</small>'+zhouText(k,n).map((s,i)=>'<p>'+(i?'◆ ':'')+s+'</p>').join('')+'</div>').join('')
+ const n=z[k],used=elements.reduce((a,b)=>a+z[b],0)
  const active=elements.filter(e=>z[e]).map(e=>e+z[e]).join('　')
- return '<div class="zHeader"><strong>五行周天</strong><span>'+(active||'未啟用')+'</span><b>評分 +'+zhouScore(z)+'</b></div><div class="zIcons">'+icons+'</div><div class="zRanks">'+ranks+'</div><div class="zHint">自由選擇，不限內功元素。最多 3 種，其中最多 2 種可升到 2 或 3 階。</div><div class="zSummary">'+(z[k]?zhouText(k,z[k])[0]:k+'周天尚未啟用')+'</div><details id="zhouGuide"><summary>'+k+'周天各階效果</summary>'+rows+'<p>只計所選階級的評分及常駐效果。限時、機率、疊層和條件效果僅列說明。木周天按本職技能庫判定，冷卻縮減只調整以間隔推算的次數。</p></details>'
+ const info=n?'<strong>'+k+'周天 · '+n+' 階</strong><small>評分 +'+zhouPoints[n]+'</small>'+zhouText(k,n).map(text=>'<p>'+text+'</p>').join('')+'<div class="zNote">評分與常駐效果已套用。'+(n>1?'限時、機率及條件效果僅供參考。':'')+(k==='木'?'冷卻縮減只套用於依間隔推算的本職技能。':'')+'</div>':'<strong>'+k+'周天未啟用</strong><div class="zNote">'+(validZhou({...z,[k]:1})?'選擇階級即可啟用並查看完整效果。':'已啟用 3 種周天，先停用其中一種即可替換。')+'</div>'
+ return '<div class="zHeader"><strong>五行周天</strong><span>'+(active||'未啟用')+'</span><b>評分 +'+zhouScore(z)+'</b></div><div class="zIcons">'+icons+'</div><div class="zRanks">'+ranks+'</div><div class="zHint">已用 '+used+' / 7 階　最多 3 種，每種上限 3 階</div><div class="zTier" aria-live="polite">'+info+'</div>'
 }
 function zhouChange(act,k){
  if(act==='zhouPick'){if(!elements.includes(k))return;zhouFocus=k}
@@ -877,9 +879,8 @@ function zhouChange(act,k){
   if(!validZhou(next))return
   d.zhou=next
  }
- const host=$('zhouPanel'),open=$('zhouGuide').open,y=host.getBoundingClientRect().top
+ const host=$('zhouPanel'),y=host.getBoundingClientRect().top
  host.innerHTML=zhouView()
- $('zhouGuide').open=open
  if(act==='zhouSet'){refresh();save()}
  const dy=host.getBoundingClientRect().top-y
  if(Math.abs(dy)>.5)window.scrollBy({top:dy,behavior:'instant'})
