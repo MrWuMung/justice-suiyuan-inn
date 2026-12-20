@@ -251,6 +251,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .loadEditor>.row{margin-bottom:8px}.loadEditor>.row>label{flex:1;min-width:0}
 .loadEditor input,.loadEditor select{font-size:16px}
 @container(max-width:400px){.loadRow .loadCell{flex-basis:19.6%;max-width:19.6%}[data-type="內功"] .loadRow .loadCell{flex-basis:16.5%;max-width:16.5%}}
+#heroCraft .weaponLayout [aria-live]{overflow-anchor:none}
 </style><header><svg viewBox="0 0 740 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
 <defs><linearGradient id="mist"><stop stop-color="#103637"/><stop offset="1" stop-color="#103637" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#245355"/><stop offset="1" stop-color="#98b7a3"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H740V240H0Z"/><circle cx="495" cy="96" r="54" fill="#f6d49a"/>
@@ -531,12 +532,32 @@ function craftPreview(id='weapon'){
  return '<div class="stageResult"><strong>手填加成 · '+shopLabel(craftSlots[id].slot)+'</strong><br>'+line(craftStatsDisplay(id,manual))+Object.entries(d.hero.workshop[id].legacyPair||{}).map(([k,v])=>'<br><small>舊檔'+k+'仍保留兩個數值 '+v.join('／')+'，編輯後共用新值。</small>').join('')+'</div>'+
  (art?.skill?'<div class="stageResult"><strong>'+d.hero.job+' · '+art.skill+'及分支</strong><br>技能等級 +'+(5+q)+'、傷害 +'+(2+2*q)+'%'+(art.branches.length?'<br>已對應分支　'+art.branches.join('、'):'')+'</div>':art?'<div class="stageResult"><strong>常駐特技 · '+art.type+'</strong><br>'+line(fixed)+'</div>'+(art.trigger?'<div class="stageResult"><b>觸發效果 · 不計入面板</b><br>'+art.trigger(q)+'</div>':''):'')
 }
+function qualityList(c,art){
+ return craftColors.map((v,j)=>j||art?.blue?'<option value="'+v+'" '+(c.quality===v?'selected':'')+'>'+v+' · '+(j+1)*2000+' 分</option>':'').join('')
+}
+function refreshCraft(id,el){
+ const card=el.closest?.('.weaponLayout')
+ const y=el.getBoundingClientRect?.().top
+ const c=d.hero.workshop[id]
+ if(card&&el.dataset.path?.endsWith('.name')){
+  const quality=card.querySelector('select[data-path$=".quality"]')
+  const art=craftSlots[id].arts.find(a=>a.name===c.name)
+  quality.innerHTML=qualityList(c,art)
+  quality.disabled=!art
+ }
+ $('craftPreview'+id).innerHTML=craftPreview(id)
+ refresh()
+ if(card&&Number.isFinite(y)){
+  const delta=el.getBoundingClientRect().top-y
+  if(Math.abs(delta)>.5)window.scrollBy({top:delta,behavior:'instant'})
+ }
+}
 function craftView(id){
  const {slot,arts,rolls,note}=craftSlots[id],label=shopLabel(slot)
  const c=d.hero.workshop[id],art=craftSlots[id].arts.find(a=>a.name===c.name),prefix='hero.workshop.'+id+'.'
  const labels=['首領專屬特技','非首領特技']
  const options=labels.map((label,j)=>!arts.some(a=>Number(!!a.blue)===j)?'':'<optgroup label="'+label+'">'+arts.filter(a=>Number(!!a.blue)===j).map(a=>'<option value="'+a.name+'" '+(a===art?'selected':'')+'>'+a.name+(a.skill?' · '+a.skill:'')+'</option>').join('')+'</optgroup>').join('')
- const qualities=craftColors.map((v,j)=>j||art?.blue?'<option value="'+v+'" '+(c.quality===v?'selected':'')+'>'+v+' · '+(j+1)*2000+' 分</option>':'').join('')
+ const qualities=qualityList(c,art)
  const fieldName=k=>k
  const inputs=Object.entries(rolls).map(([k,r])=>'<label class="rollRow"><span>'+fieldName(k)+(r&&(!craftSlots[id].job||arts.length)?'<small>普通 '+r[0]+'　強化 '+r[1]+'</small>':'')+'</span><input aria-label="'+label+'打造'+fieldName(k)+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-path="'+prefix+'rolls.'+k+'" value="'+(c.rolls[k]||'')+'"></label>').join('')
  return '<div class="shopCard">'+shopHead(slot)+'<div class="weaponLayout"><div><div class="two"><label>'+(craftSlots[id].job?d.hero.job+' · ':'')+'啟用特技<select '+(arts.length?'':'disabled')+' aria-label="'+label+'啟用特技" data-path="'+prefix+'name"><option value="">'+(arts.length?'未選擇':d.hero.job+'特技待補')+'</option>'+options+'</select></label><label>特技品質<select aria-label="'+label+'特技品質" data-path="'+prefix+'quality" '+(art?'':'disabled')+'>'+qualities+'</select></label></div><div id="craftPreview'+id+'" aria-live="polite">'+craftPreview(id)+'</div></div><div><strong>'+label+'打造額外數值</strong><p>只填黃色加成。切換特技保留手填值。'+note+'</p>'+inputs+'<button data-clear-rolls="'+id+'" aria-label="'+label+'清空手填值">清空手填值</button></div></div></div>'
@@ -1899,13 +1920,11 @@ function update(e){
    if(c.legacyPair)delete c.legacyPair[p.split('.').pop()]
    put(p,n)
    if(e.type==='change')el.value=n||''
-   $('craftPreview'+id).innerHTML=craftPreview(id)
-   refresh()
   }else{
    put(p,el.value)
-   d.hero.workshop[id]=readCraft(c,id)
-   render()
+   d.hero.workshop[id]=readCraft(c,id,d.hero.job)
   }
+  refreshCraft(id,el)
   save();return
  }
  if(el.dataset.oldJade){
@@ -1966,7 +1985,9 @@ document.onclick=e=>{
  const clearCraft=e.target.closest('[data-clear-rolls]')?.dataset?.clearRolls
  if(craftIds.includes(clearCraft)){
   Object.assign(d.hero.workshop[clearCraft],{rolls:readCraft(null,clearCraft).rolls,legacyPair:{}})
-  render();save();return
+  const button=e.target.closest('[data-clear-rolls]')
+  button.closest('.weaponLayout').querySelectorAll('input[data-path]').forEach(input=>input.value='')
+  refreshCraft(clearCraft,button);save();return
  }
  const stageAction=e.target.closest('[data-clear-stage],[data-old-stage]')
  if(stageAction){
