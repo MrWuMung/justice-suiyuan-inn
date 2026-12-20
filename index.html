@@ -215,7 +215,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 }
 #enhanceSet{margin:14px 0 18px;padding:clamp(8px,1.5vw,18px);background:linear-gradient(130deg,#152e36,#10202a);border:1px solid #456065;border-radius:14px;container-type:inline-size}
 #enhanceSet .setHeading,#enhanceSet h4,.setTitle,.setProgress{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
-.setHeading{font-size:18px;color:#ffdf9a;margin:0 0 12px}.setHeading b{font-size:15px}
+.setTotal{color:#a9f1ce;font-size:14px;margin:0 0 12px;line-height:1.8}.setHeading{font-size:18px;color:#ffdf9a;margin:0 0 12px}.setHeading b{font-size:15px}
 .setColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #enhanceSet section{background:none;border:0;padding:0;margin:0;display:grid;grid-template-rows:auto repeat(3,1fr);gap:6px;box-shadow:none}
 #enhanceSet h4{margin:0;padding:8px 12px;border-radius:7px;background:#29444a;color:#dbfffa}
@@ -1273,19 +1273,21 @@ function enhanceSet(work){
   }
   return {...t,count,good}
  })
- const stats={...(strength?{根骨:8,力量:8,氣海:8,耐力:8,身法:8}:{}),...(perfect?rows[perfect-1].stats:{})}
+ const stats={}
+ if(strength)for(const k of ['根骨','力量','氣海','耐力','身法'])stats[k]=8*strength
+ for(const t of rows.slice(0,perfect))for(const [k,v] of Object.entries(t.stats))stats[k]=(stats[k]||0)+v
  return {strength,perfect,score,stats,rows}
 }
 function enhanceView(work){
- const {strength,perfect,score,rows}=enhanceSet(work)
+ const {strength,perfect,score,rows,stats}=enhanceSet(work)
  const progress=(n,label)=>'<div class="setProgress"><span>'+label+'</span><b class="'+(n===12?'met':'')+'">'+n+' / 12 件</b></div>'
  const column=(name,rank,quality)=>'<section><h4>'+name+'<b>'+(rank?rows[rank-1].tier:'未啟動')+'</b></h4>'+rows.map((t,j)=>{
-  const live=j+1===rank,done=j<rank
+  const live=j<rank
   const effect=quality?Object.entries(t.stats).map(([k,v])=>k+' +'+v).join('　'):'根骨、力量、氣海、耐力、身法各 +8'
-  return '<div class="setRow '+(live?'effective':done?'passed':'')+'"><div class="setTitle"><strong>'+t.tier+'</strong><small>評分 +'+(quality?t.points:640)+'</small><b>'+(live?'生效中':done?'已覆蓋':'未達成')+'</b></div>'+
+  return '<div class="setRow '+(live?'effective':'')+'"><div class="setTitle"><strong>'+t.tier+'</strong><small>評分 +'+(quality?t.points:640)+'</small><b>'+(live?'已啟動':'未達成')+'</b></div>'+
    progress(t.count,'強化等級 +'+t.level)+(quality?progress(t.good,'完美度 '+t.quality+'%'):'')+'<div class="setEffect">'+effect+'</div></div>'
  }).reverse().join('')+'</section>'
- return '<div class="setHeading"><strong>強化套裝</strong><b>套裝評分 +'+score+'</b></div><div class="setColumns">'+column('全身強化',strength,false)+column('全身完美度',perfect,true)+'</div><p>兩組各取最高達成階級，屬性不疊加。評分累計所有已達成階級。每件從第 1 階連續計算，沿用舊加成的部位不計件數。</p>'
+ return '<div class="setHeading"><strong>強化套裝</strong><b>套裝評分 +'+score+'</b></div>'+(strength?'<div class="setTotal">累計加成　五維各 +'+stats.力量+(perfect?'　攻擊 +'+stats.攻擊+'　元素攻擊 +'+stats.元素攻擊+'　氣血上限 +'+stats.氣血上限:'')+'</div>':'')+'<div class="setColumns">'+column('全身強化',strength,false)+column('全身完美度',perfect,true)+'</div><p>達標的各階同時啟動，屬性與評分都會累加。每件從第 1 階連續計算，沿用舊加成的部位不計件數。</p>'
 }
 function applyWorkshop(s,work){
  const set=enhanceSet(work)
