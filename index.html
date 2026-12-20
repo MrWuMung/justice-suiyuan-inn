@@ -138,7 +138,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 <footer>聽潮閣　／　非官方試算 · 結果供配裝比較，請以遊戲實測為準。資料只存於目前的瀏覽器。</footer></main><dialog id="picker" aria-labelledby="pickTitle"></dialog>
 <script>
 const book={
-碎夢:'荊軻現匕 月輪 百裂千擊 流星追月 剎那 斬滅 無盡·閃 無盡·絕 無盡·滅 無盡·寂滅 影攝魂 夢隱 入夢之光 碧血丹青 入夢·掠影步 影攝魂·虛 影攝魂·遁 影攝魂·反照 剎那·回斬 月輪·鎖魂 荊軻·影絕',
+碎夢:'荊軻現匕 月輪 百裂千擊 流星追月 剎那 斬滅 無盡·閃 無盡·絕 無盡·滅 無盡·寂滅 影攝魂 夢隱 入夢之光 碧血丹青 入夢·掠影步 影攝魂·虛 影攝魂·遁 影攝魂·反照 剎那·回斬 月輪·鎖魂 荊軻·影絕 百裂千擊·連擊 剎那·刃反',
 龍吟:'吟風 驚雷 龍飛九天 劍蕩八荒 蔽日 破空 白虹 逐星陣 雷龍天翔 誅邪 青龍怒 止戈為武 劍意·吟風 雷龍·震闕 龍飛·雲躍 逐星·禦天 誅邪·借天劍 劍蕩·不盡鋒 吟風·風朔 誅邪·建武 雷龍·霜徹 吟風·劍自來 驚雷·怒劍 白虹·貫日',
 鐵衣:'開山拳 升龍拳 旋風腿 一以貫之 金剛鐵壁 怒目金剛 獅吼 擒龍 無影拳 力劈 破軍 疾風·震九州 橫掃 橫掃·塵罡 鐵壁·聚鳴 開山拳·戰天下 一以貫之·辟靈 旋風腿·掃境 擒龍·催陣 鐵壁·擎岳',
 九靈:'破夢 長風散魂 靈犀三現 如夢令 引靈陣 攝神追命 刺魂擊 環靈訣 幽火如晝 逐影同塵 青燈焚骨 聚蠱 蠱身祭命 破夢·殘星 逐影·醉夢 幽火·焚天 幽火如晝·妄 鬼鳶·冥誅 無夢·幽夢影 長風·噬魂 攝神·鎮煞 如夢令·鳶夢 刺魂擊·歸魄 引靈陣·獄靈',
@@ -342,7 +342,7 @@ const shoeArts=[
 ]
 const necklaceArts={
  碎夢:[
-  {name:'百才通鳴',skill:'百裂千擊',branches:[]},
+  {name:'百才通鳴',skill:'百裂千擊',branches:['百裂千擊·連擊']},
   {name:'眾象共嶸',skill:'荊軻現匕',branches:['荊軻·影絕']},
   {name:'江野化錦',skill:'無盡滅',branches:['無盡·寂滅']}
  ]
@@ -1254,10 +1254,55 @@ function home(){
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
  return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示一位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
+const dreamForms=[
+ {name:'百裂千擊',label:'一般',rate:609,damage:281155,time:2.15,cd:5.82},
+ {name:'百裂千擊·連擊',label:'連擊',rate:413,damage:190668,time:1.26,cd:5.82},
+ {name:'剎那',label:'本招',rate:180,damage:83148,cd:7.76},
+ {name:'剎那·刃反',label:'刃反',rate:360,monster:720}
+]
+function dreamForm(name){return d.hero.job==='碎夢'&&dreamForms.find(v=>v.name===name)}
+function dreamParams(v,arena=false){
+ const rate=arena?v.rate:(v.monster||v.rate)
+ return {mode:'手填倍率',rate,elem:rate,flat:0,hits:1}
+}
+function dreamOptions(name,p){
+ const v=dreamForm(name)
+ if(!v)return ''
+ const arena=p==='duel',r=dreamParams(v,arena).rate
+ return '<div class="tabs">'+btn('套用'+v.label+' '+r+'%','dream:'+dreamForms.indexOf(v)+':'+p)+(!arena&&v.cd?btn('套用倍率與冷卻 '+v.cd+' 秒','dreamCD:'+dreamForms.indexOf(v)+':'+p):'')+'</div><small>53 級化境 · 整招一次，攻擊與元素暫用相同倍率。'+(v.monster?'只計額外斬擊，請依實際觸發試算。':v.time?'施放 '+v.time+' 秒。':'封脈 3 秒，無敵 0.6 秒。')+'</small>'
+}
+function dreamBook(){
+ if(d.hero.job!=='碎夢')return ''
+ const row=i=>{
+  const v=dreamForms[i],r=v.monster||v.rate
+  const exists=d.hero.skills.some(m=>m.name===v.name)
+  return '<div class="stageResult"><strong>'+v.label+'　'+r+'%</strong>　'+(v.damage?'面板 '+fmt(v.damage)+(v.time?'　施放 '+v.time+' 秒':''):'對玩家 360% · 對怪物 720%')+'<div class="tabs">'+btn(exists?'查看已攜帶的'+v.name:'加入'+v.name,'dreamAdd:'+i)+'</div></div>'
+ }
+ return fold('碎夢流派技能　·　53 級化境','<p>外功金傷害。面板數字供對照，試算用整招倍率，攻擊與元素暫用相同百分比，段數設為 1。新增後請填次數或選擇冷卻間隔。進階、化境與武蘊效果不另疊加。</p><div class="two"><div class="strip"><h3>百裂千擊　·　5.82 秒</h3><small>持續 · 弱控 · 半徑 3 扇形</small>'+row(0)+row(1)+'<p>向前揮砍，命中獲得 1 個無盡刃。極意期間施放額外格擋 +350。一般與連擊共用同一招，混用時請分配次數，勿同時按滿冷卻。</p><p>逐風 · 傷害 +10%　穿雲 · 傷害 +6%</p><p>武蘊「涯夢」解鎖後，首領克制 +15%、多一段攻擊、技能傷害 +20%。可移動施放，對移動目標傷害加深 5%。期間首領抵禦 +20%，持續觸發一夢千一。</p></div><div class="strip"><h3>剎那　·　7.76 秒</h3><small>群體 · 無敵 · 反擊 · 半徑 4 圓形</small>'+row(2)+row(3)+'<p>突進繞圈返回原地，聚攏敵人，命中獲得 1 個無盡刃。封脈 3 秒、無敵 0.6 秒、反擊 1～3 秒。</p><p>白駒 · 無敵時間 +20%。刃反 · 施放後 8 秒內以無敵避開攻擊時，追加一次本招 200% 的斬擊，對怪物翻倍。僅填實際觸發次數。</p><p>回斬 1 級 · 改為朝目標圓形斬擊，可用燕迴風調整位置。鎖魂印記在 8 秒內隨流派技能命中追加傷害，派生燕迴風途經鎖定敵人時結算所有層數。倍率待補。</p></div></div>','dreamBook')
+}
+function useDream(act,i,p){
+ const v=dreamForms[i]
+ if(!v||d.hero.job!=='碎夢')return
+ if(act==='dreamAdd'){
+  let n=d.hero.skills.findIndex(m=>m.name===v.name)
+  if(n<0)n=d.hero.skills.push({...timing,mods:[],...move(v.name),...dreamParams(v)})-1
+  render();save()
+  $('moves').open=true
+  document.querySelector('[data-path="hero.skills.'+n+'.count"]')?.focus()
+  return
+ }
+ const m=path(p)
+ if(m.name!==v.name)return
+ if(act==='dreamCD')m.interval=v.cd
+ Object.assign(m,dreamParams(v,p==='duel'))
+ if(p==='duel')d.manual['m:'+m.name]={...m}
+ else if(d.group==='攜帶技能'&&m===selected()&&!d.manual['m:'+m.name])Object.assign(d.duel,dreamParams(v,true))
+ render();save()
+}
 function rotation(){
- return '<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
+ return dreamBook()+'<p>預設將手填次數從開場起均分於 240 秒。填入施放間隔後會自動推算次數，取代手填值。被動請填觸發次數。圖 5 參照依原傷害推估，新增技能請填實際倍率。</p><div class="two">'+d.hero.skills.map((m,i)=>{
  let p='hero.skills.'+i
- return '<div class="strip"><div class="row"><strong>第 '+(i+1)+' 項</strong>'+btn('移除','rm:'+i)+'</div><div class="two">'+field(p+'.name','技能名稱','技能庫')+field(p+'.count','手填次數')+field(p+'.kind','歸類',['自身','輔助'])+field(p+'.mode','計算方式',m.ref?['圖 5 參照','手填倍率']:['手填倍率'])+'</div>'+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+(m.baseCount||1)+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i)+'</div>'}).join('')+'</div><div class="tabs">'+btn('＋ 新增技能','addSkill')+btn('載入圖 5 碎夢範例','template')+btn('改用本職技能組','class')+'</div>'
+ return '<div class="strip"><div class="row"><strong>第 '+(i+1)+' 項</strong>'+btn('移除','rm:'+i)+'</div><div class="two">'+field(p+'.name','技能名稱','技能庫')+field(p+'.count','手填次數')+field(p+'.kind','歸類',['自身','輔助'])+field(p+'.mode','計算方式',m.ref?['圖 5 參照','手填倍率']:['手填倍率'])+'</div>'+dreamOptions(m.name,p)+(m.mode==='圖 5 參照'?'<small>原表 '+m.ref+' 萬，參照次數 '+(m.baseCount||1)+'</small>':params(p))+fold('常駐屬性加成（'+m.mods.length+'）',mods(p+'.mods'),'passive'+i)+conditions(p,i)+'</div>'}).join('')+'</div><div class="tabs">'+btn('＋ 新增技能','addSkill')+btn('載入圖 5 碎夢範例','template')+btn('改用本職技能組','class')+'</div>'
 }
 function params(p){return '<div class="two">'+field(p+'.rate','攻擊倍率 %')+field(p+'.flat','固定傷害')+field(p+'.elem','元素倍率 %')+field(p+'.hits','每次段數')+'</div>'}
 function settings(){return fold('試算公式與可調參數','<p>非官方估算。命中率＝100%＋（命中－格擋）÷ 命中常數。會心率＝正會心差 ÷（正會心差＋會心常數）。兩者另加詞條百分點並限制在 0～100%。</p><p>攻擊段使用職業平均攻擊 × 倍率＋固定傷害，扣除破盾後的剩餘氣盾。元素段使用元素攻擊 × 元素倍率。兩段分別乘以常數 ÷（常數＋破防或忽抗後的剩餘防禦或抗性）。</p><p>木樁用首領克制及怪物克制百分比，競技用流派克制與抵禦。點數乘區＝（常數＋克制）÷（常數＋抵禦），技能增強與技能減免點數同理。增傷百分比相加，減傷百分比另行加總，兩者相乘。會心傷害扣除會心防禦後最低 100%。期望＝命中率 ×（普通傷害＋會心率 × 會心額外傷害）× 段數。</p><p>未計入控制、技巧、怪物克制點數、怪物抵禦、技能冷卻衝突和實際觸發時序。五維只計額外配點或詞條，依 215 點實測比例估算。百分比填 5 代表 5%。</p>'+group('calc',[...Object.keys(d.calc).slice(0,6),'競技倍率'])+'<small>競技倍率以百分比輸入，預設 100。</small>','math')}
@@ -1297,7 +1342,7 @@ function raidReport(){
 }
 function duelForm(){
  let carry=d.group==='攜帶技能'
- return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',['攜帶技能',...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map((s,i)=>'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group])))+'</div>'+params('duel')+'<p>競技係數會依招式分別保存。初始值為通用假設，請依技能說明修正。副本的參照傷害不直接套入競技。</p></section>'
+ return '<section><h3>本次出招</h3><div class="two">'+field('group','技能來源',['攜帶技能',...Object.keys(book)])+(carry?'<label>技能<select id="chosen">'+d.hero.skills.map((s,i)=>'<option value="'+i+'" '+(i===d.choice?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></label>':field('duel.name','技能',split(book[d.group])))+'</div>'+dreamOptions(d.duel.name,'duel')+params('duel')+'<p>競技係數會依招式分別保存。初始值為通用假設，請依技能說明修正。副本的參照傷害不直接套入競技。</p></section>'
 }
 function arena(){return '<div class="row"><h2>競技木樁</h2><small>攻方沿用首頁加總　·　'+heroLabel()+'</small></div>'+duelForm()+'<div id="result"></div><section><h3>對手面板</h3><div class="grid">'+field('enemy.job','職業',schools)+field('enemy.stats.氣血上限','氣血上限')+field('enemy.額外減傷','額外減傷 %')+field('enemy.額外元素抗性','額外元素抗性')+field('enemy.額外會心抗性','額外會心抗性')+'</div>'+group('enemy.stats',['外功防禦','內功防禦',...Object.keys(def).slice(1,15),'抵禦'])+'<p>防禦依攻方職業自動選用。格擋與會心抗性請填對應數值。職業供識別，控制抗性和怪物抵禦只作紀錄。</p></section>'+types.slice(0,3).map(t=>loadout('enemy',t)).join('')+settings()}
 function duelReport(){
@@ -1348,7 +1393,7 @@ function refresh(){
 }
 function ensureDuel(){
  let n=selected().name
- if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual['m:'+n]||{}),name:n}}
+ if(d.duel.name!==n){let s=selected();d.duel={...move(n),...(dreamForm(n)?dreamParams(dreamForm(n),true):{}),...(dreamForm(n)?.monster?dreamParams(dreamForm(n),true):s.mode==='手填倍率'?{rate:s.rate,flat:s.flat,elem:s.elem,hits:s.hits}:{}),...(d.manual['m:'+n]||{}),name:n}}
 }
 function render(preserve=true){
  let opened=preserve?[...document.querySelectorAll('details[open]')].map(x=>x.id):[]
@@ -1423,10 +1468,10 @@ function update(e){
  d.choice=0
  if(value!=='攜帶技能'){let n=split(book[value])[0];d.duel={...move(n),...d.manual['m:'+n]}}
  }
- if(p==='duel.name')d.duel={...move(value),...d.manual['m:'+value]}
+ if(p==='duel.name')d.duel={...move(value),...(dreamForm(value)?dreamParams(dreamForm(value),true):{}),...d.manual['m:'+value]}
  if(p.startsWith('duel.')&&p!=='duel.name')d.manual['m:'+d.duel.name]={...d.duel}
- if(p.startsWith('hero.skills.')&&p.endsWith('.name')&&e.type==='change'){let m=path(p.slice(0,-5));if(m.name!==m.original&&m.ref){m.mode='手填倍率';m.ref=0;m.rate=100;m.elem=100;render()}}
- if(p.startsWith('hero.skills.')&&d.group==='攜帶技能'&&selected().mode==='手填倍率'&&!d.manual['m:'+selected().name]){let m=selected();Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:m.flat,hits:m.hits,name:m.name})}
+ if(p.startsWith('hero.skills.')&&p.endsWith('.name')&&e.type==='change'){let m=path(p.slice(0,-5));if(m.name!==m.original&&(m.ref||dreamForm(m.original))){m.mode='手填倍率';m.ref=0;m.rate=100;m.elem=100;m.interval=0;m.hits=1;m.flat=0}m.original=m.name;if(dreamForm(m.name))Object.assign(m,dreamParams(dreamForm(m.name)));render()}
+ if(p.startsWith('hero.skills.')&&d.group==='攜帶技能'&&selected().mode==='手填倍率'&&!d.manual['m:'+selected().name]){let m=selected();Object.assign(d.duel,{rate:m.rate,elem:m.elem,flat:m.flat,hits:m.hits,name:m.name},dreamForm(m.name)?.monster?dreamParams(dreamForm(m.name),true):{})}
  if(p.startsWith('hero.load.')&&p.endsWith('.name')&&e.type==='change'){path(p.slice(0,-5)).off=false;render()}
  else if(el.tagName==='SELECT'||p==='hero.job')render();else refresh()
  save()
@@ -1446,6 +1491,7 @@ document.onclick=e=>{
  }
  let command=e.target.closest('[data-act]')?.dataset.act;if(!command)return
  let [act,k,j]=command.split(':'),i=Number(k)
+ if(['dream','dreamCD','dreamAdd'].includes(act))return useDream(act,i,j)
  if(act==='equipSoul'){
   if(equipSoul(d.hero.workshop,i)){render();save()}
   return
@@ -1487,7 +1533,7 @@ document.onclick=e=>{
  if(act==='addSkill')d.hero.skills.push({...timing,mods:[],...move('普通攻擊',1)})
  if(act==='template'||act==='class'){
  if(!confirm('取代目前攜帶技能與次數？'))return
- d.hero.skills=act==='template'?template():split(book[d.hero.job]).slice(0,5).map(n=>({...timing,mods:[],...move(n,1)}));resetChoice()
+ d.hero.skills=act==='template'?template():split(book[d.hero.job]).slice(0,5).map(n=>({...timing,mods:[],...move(n,1),...(dreamForm(n)?dreamParams(dreamForm(n)):{})}));resetChoice()
  }
  if(act==='equip'){
  if(d.replace==='額外加入')return alert('請先在上方指定要替換的首頁內功格。')
@@ -1497,7 +1543,7 @@ document.onclick=e=>{
  }
  render();save()
  if(act==='equip')$('toast').textContent='已套用到首頁 '+d.replace
- if(act==='addSkill')$('moves').querySelector('.two').lastElementChild.scrollIntoView({block:'center'})
+ if(act==='addSkill')$('moves').querySelector(':scope > .two').lastElementChild.scrollIntoView({block:'center'})
 }
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='聽潮閣-角色配置.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('restore').onclick=()=>$('file').click()
