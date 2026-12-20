@@ -326,10 +326,18 @@ const armorArts=[
  {name:'破穹疊障',type:'競技 · 防禦',blue:true,fixed:armorDR,trigger:q=>'受擊時依敵方破盾提高氣盾，最多 +'+[800,1200,1600,2000][q]+'，持續 8 秒，冷卻 12 秒。'},
  {name:'浩元守勢',type:'通用 · 防禦',blue:true,fixed:q=>({防禦:[600,900,1200,1500][q]}),trigger:q=>'遭同一目標連續攻擊後，6 秒內來自該目標的傷害降低 '+[2,3,4,5][q]+'%，對應流派抵禦 +'+[400,600,800,1000][q]+'，冷卻 10 秒。'}
 ]
+const beltArts=[
+ {name:'雙赦同縛',type:'通用 · 防禦',fixed:q=>({防禦:1000+500*q,'氣血上限%':q+1})},
+ {name:'聖御溯輪',type:'競技 · 防禦',fixed:q=>({技能減免:720+360*q,'會心防禦%':4+2*q})},
+ {name:'固源截鋒',type:'通用 · 防禦',blue:true,fixed:q=>({格擋:150*(q+1),'氣血上限%':q+1})},
+ {name:'護氣築闕',type:'通用 · 防禦',blue:true,fixed:q=>({防禦:800+400*q,'防禦%':q+2})},
+ {name:'納氣歸藏',type:'競技 · 防禦',blue:true,fixed:q=>({會心抗性:320+160*q,'會心防禦%':4+2*q})}
+]
 const craftSlots={
  weapon:{slot:6,arts:weaponArts,rolls:weaponRolls,note:'內外功攻擊依職業擇一計入。'},
  wrist:{slot:1,arts:armorArts,rolls:{外功防禦:['102～1828','1524～3555'],內功防禦:['102～1828','1524～3555'],外功破防:['27～482','401～936'],內功破防:['27～482','401～936']},note:'內外功防禦分開計入，破防依職業擇一計入。'},
- chest:{slot:3,arts:armorArts,rolls:{氣血上限:null,元素攻擊:null},note:'依胸甲實際數值填寫，與護腕分開儲存。'}
+ chest:{slot:3,arts:armorArts,rolls:{氣血上限:['799～14371','11976 起，上限待確認'],元素攻擊:['27～493','411～959']},note:'依胸甲實際數值填寫，與護腕分開儲存。'},
+ belt:{slot:4,arts:beltArts,rolls:{外功格擋:['18～321','267～624'],內功格擋:['18～321','267～624'],元素抗性:['18～312','260～607'],忽視元素抗性:['7～130','108～252']},note:'內外功格擋分開計入。氣血與防禦百分比暫以加完固定值後的面板試算。'}
 }
 const craftIds=Object.keys(craftSlots)
 function readCraft(raw,id='weapon'){
@@ -345,7 +353,7 @@ function readCraft(raw,id='weapon'){
 function craftStats(c,job,id='weapon'){
  const art=craftSlots[id].arts.find(a=>a.name===c.name),q=craftColors.indexOf(c.quality),kind=attackKey(job)
  const fixed=art?.fixed?.(q)||{}
- const manual=id==='chest'?{...c.rolls}:id==='wrist'?{
+ const manual=(id==='chest'||id==='belt')?{...c.rolls}:id==='wrist'?{
   外功防禦:c.rolls.外功防禦,內功防禦:c.rolls.內功防禦,破防:c.rolls[kind.slice(0,2)+'破防']
  }:{最小攻擊:c.rolls['最小'+kind],最大攻擊:c.rolls['最大'+kind],元素攻擊:c.rolls.元素攻擊}
  return {art,q,kind,fixed,manual}
@@ -353,8 +361,8 @@ function craftStats(c,job,id='weapon'){
 function craftPreview(id='weapon'){
  const {art,q,kind,fixed,manual}=craftStats(d.hero.workshop[id],d.hero.job,id)
  const line=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k.endsWith('%')?k.slice(0,-1)+' +'+fmt(v)+'%':k+' +'+fmt(v)).join('、')||'無'
- return '<div class="stageResult"><strong>手填加成 · '+(id==='chest'?'胸甲':id==='wrist'?kind.slice(0,2)+'破防':kind.slice(0,2))+'</strong><br>'+line(manual)+'</div>'+
- (art?'<div class="stageResult"><strong>常駐特技 · '+art.type+'</strong><br>'+line(fixed)+'</div><div class="stageResult"><b>觸發效果 · 不計入面板</b><br>'+art.trigger(q)+'</div>':'')
+ return '<div class="stageResult"><strong>手填加成 · '+(id==='belt'?'腰帶':id==='chest'?'胸甲':id==='wrist'?kind.slice(0,2)+'破防':kind.slice(0,2))+'</strong><br>'+line(manual)+'</div>'+
+ (art?'<div class="stageResult"><strong>常駐特技 · '+art.type+'</strong><br>'+line(fixed)+'</div>'+(art.trigger?'<div class="stageResult"><b>觸發效果 · 不計入面板</b><br>'+art.trigger(q)+'</div>':''):'')
 }
 function craftView(id){
  const {slot,arts,rolls,note}=craftSlots[id],label=shopLabel(slot)
@@ -478,6 +486,15 @@ function total(who='hero',g=null){
    s[x]+=delta(k);s[y]+=delta(k)
    if(k==='防禦')s[k]=s[attackKey(d.hero.job)==='外功攻擊'?x:y]
    else s[k]+=specific
+  }
+ }
+ if(who==='hero'){
+  const rates=craftStats(a.workshop.belt,a.job,'belt').fixed
+  const hp=rates['氣血上限%'],defPct=rates['防禦%']
+  if(hp)s.氣血上限=Math.round(s.氣血上限*(100+hp)/100)
+  if(defPct){
+   for(const key of ['外功防禦','內功防禦'])s[key]=Math.round(s[key]*(100+defPct)/100)
+   s.防禦=(s.外功防禦+s.內功防禦)/2
   }
  }
  for(const x of a.load.裝備.slice(8,10).filter(equipped)){
