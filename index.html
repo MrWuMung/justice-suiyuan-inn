@@ -138,7 +138,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 <footer>聽潮閣　／　非官方試算 · 結果供配裝比較，請以遊戲實測為準。資料只存於目前的瀏覽器。</footer></main><dialog id="picker" aria-labelledby="pickTitle"></dialog>
 <script>
 const book={
-碎夢:'荊軻現匕 月輪 百裂千擊 流星追月 剎那 斬滅 無盡·閃 無盡·絕 無盡·滅 無盡·寂滅 影攝魂 夢隱 入夢之光 碧血丹青 入夢·掠影步 影攝魂·虛 影攝魂·遁 影攝魂·反照 剎那·回斬 月輪·鎖魂 荊軻·影絕 百裂千擊·連擊 剎那·刃反',
+碎夢:'荊軻現匕 月輪 百裂千擊 流星追月 剎那 斬滅 無盡·閃 無盡·絕 無盡·滅 無盡·寂滅 影攝魂 夢隱 入夢之光 碧血丹青 入夢·掠影步 影攝魂·虛 影攝魂·遁 影攝魂·反照 剎那·回斬 月輪·鎖魂 荊軻·影絕 百裂千擊·連擊 剎那·刃反 月輪·漫天 荊軻現匕·連擊 荊軻三現',
 龍吟:'吟風 驚雷 龍飛九天 劍蕩八荒 蔽日 破空 白虹 逐星陣 雷龍天翔 誅邪 青龍怒 止戈為武 劍意·吟風 雷龍·震闕 龍飛·雲躍 逐星·禦天 誅邪·借天劍 劍蕩·不盡鋒 吟風·風朔 誅邪·建武 雷龍·霜徹 吟風·劍自來 驚雷·怒劍 白虹·貫日',
 鐵衣:'開山拳 升龍拳 旋風腿 一以貫之 金剛鐵壁 怒目金剛 獅吼 擒龍 無影拳 力劈 破軍 疾風·震九州 橫掃 橫掃·塵罡 鐵壁·聚鳴 開山拳·戰天下 一以貫之·辟靈 旋風腿·掃境 擒龍·催陣 鐵壁·擎岳',
 九靈:'破夢 長風散魂 靈犀三現 如夢令 引靈陣 攝神追命 刺魂擊 環靈訣 幽火如晝 逐影同塵 青燈焚骨 聚蠱 蠱身祭命 破夢·殘星 逐影·醉夢 幽火·焚天 幽火如晝·妄 鬼鳶·冥誅 無夢·幽夢影 長風·噬魂 攝神·鎮煞 如夢令·鳶夢 刺魂擊·歸魄 引靈陣·獄靈',
@@ -343,7 +343,7 @@ const shoeArts=[
 const necklaceArts={
  碎夢:[
   {name:'百才通鳴',skill:'百裂千擊',branches:['百裂千擊·連擊']},
-  {name:'眾象共嶸',skill:'荊軻現匕',branches:['荊軻·影絕']},
+  {name:'眾象共嶸',skill:'荊軻現匕',branches:['荊軻·影絕','荊軻現匕·連擊','荊軻三現']},
   {name:'江野化錦',skill:'無盡滅',branches:['無盡·寂滅']}
  ]
 }
@@ -428,6 +428,7 @@ function workshopData(raw){
 }
 function migrate(x){
  x.hero.workshop=workshopData(x.hero.workshop)
+ x.hero.mastery=x.hero.mastery==='空裝未含精通'?'空裝未含精通':'沿用空裝面板'
  if(x.enemy?.stats&&!x.enemy.splitDef){
   const v=x.enemy.stats
   if(Number.isFinite(v.防禦)&&v.防禦!==def.防禦)v.外功防禦=v.內功防禦=v.防禦
@@ -444,7 +445,7 @@ function migrate(x){
  x.hero.skills=x.hero.skills.map(m=>({...timing,mods:[],...m}))
  return x
 }
-const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
+const template=()=>ref.map(r=>({...timing,mods:[],...move(...r),baseCount:r[1],original:r[0]})),setup=()=>({mastery:'沿用空裝面板',workshop:workshopData(),job:'碎夢',stance:'御',suMode:'天問',locked:true,stats:{...naked},load:gear(),points:{力量:0,氣海:0,根骨:0,身法:0,耐力:0},skills:template()})
 const fresh=()=>({version:3,hero:setup(),raid:{...dummy},custom:{...dummy,名稱:'自訂木樁'},target:'團本木樁，淨土',buff:{名稱:'入夢之光·悟',增傷:0,覆蓋率:100},enemy:{job:'鐵衣',splitDef:true,stats:{氣血上限:997143,...def,抵禦:0},load:gear(),額外減傷:0,額外元素抗性:0,額外會心抗性:0},group:'攜帶技能',choice:0,manual:{},duel:move(),gems:[gem('逢虛'),gem('熔甲')],replace:'額外加入',compare:'競技木樁',calc:{防禦常數:50000,抗性常數:20000,克制常數:50000,會心常數:3136,命中常數:20000,技能常數:30000,競技倍率:100}})
 let d=fresh(),tab=0,mode='主要屬性',baked=false
 const key='tide-character-3'
@@ -480,6 +481,7 @@ function total(who='hero',g=null){
  let a=d[who],origin=who==='hero'?baseFor(a.job):a.stats,s={...origin}
  if(who==='hero')for(const skill of a.skills)if(skill.name.trim())apply(s,skill.mods)
  for(let [t,items] of Object.entries(a.load))items.forEach((x,i)=>{if(t==='裝備'){if(who==='hero'?equipped(x):!x.off)apply(s,equipmentMods(x,i).map(m=>m.key==='攻擊'?{...m,key:attackKey(a.job)}:m));return}if(who==='hero'&&!equipped(x))return;if(g&&t==='內功'&&d.replace==='第 '+(i+1)+' 格')return;apply(s,x.mods);if(x.gem)apply(s,x.gem.lines.slice(0,active(x.gem)))})
+ if(who==='hero'&&a.mastery==='空裝未含精通'){add(s,'氣血上限',1600);add(s,'攻擊',30)}
  if(who==='hero')applyWorkshop(s,a.workshop)
  apply(s,bond(a.load.裝備)?.mods||[])
  const clothes=robeStats(a.load.裝備)
@@ -1252,33 +1254,47 @@ function home(){
  if(healing())basicKeys[basicKeys.indexOf('副本進攻能力')]='副本治療能力'
  if(guard)basicKeys[basicKeys.indexOf('副本進攻能力')]='防守能力'
  if(d.hero.job==='血河')basicKeys.splice(1,0,'不屈')
- return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示一位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
+ return '<div class="row"><h2>角色面板</h2><div class="tools">'+['主要屬性','詳細屬性'].map(n=>btn(n,'view:'+n,n===mode?'active':'')).join('')+'</div></div><p class="baseNote">'+(Object.hasOwn(schoolBases,d.hero.job)?heroLabel()+'空裝基礎　·　唯讀':'此職業基礎值待補，暫用碎夢空裝基礎試算')+'　｜　下方配置自動加總，金字顯示加成。詳細屬性顯示一位小數，主要屬性與試算顯示整數。計算保留原始精度。'+(d.hero.job==='素問'?'<br>氣盾已含「清風·悟」53 級的 680 點，無須再加。':'')+'</p><div class="stats '+(detail?'':'overview')+'"><section class="armory"><div class="jobPanel"><div class="schoolSwitch">◆ '+field('hero.job','',schools).replace('aria-label="hero.job"','aria-label="切換職業"')+'</div>'+stancePicker()+'</div><div class="score">總評 <b id="rating"></b></div>'+diamonds()+'<p>點選部位選擇裝備</p></section>'+(detail?statPanel('◇　基礎',[...basicKeys,'氣血回復'])+statPanel('⚔　攻擊',[attackKey(d.hero.job),...(iron?['內功攻擊區間','攻擊速度','攻擊範圍']:[]),...(healing()?['治療強度']:[]),...Object.keys(atk)])+statPanel('♢　防禦',Object.keys(def).filter(k=>k!=='防禦')):overview())+'</div>'+baiView(d.hero.load.裝備)+bondView(d.hero.load.裝備)+'<p>總評與各項能力評分只加計已填的評分詞條。每點加成可在修行配點查看。</p><section id="job"><h2>角色養成</h2><div class="row"><strong>'+esc(d.hero.job)+'技能組</strong>'+btn('改用本職技能組','class')+'</div><p>換職保留現有配裝與技能，按上方按鈕可重建技能組。所有資料自動儲存在此瀏覽器。</p>'+field('hero.mastery','化境精通 · 全職業共用',['沿用空裝面板','空裝未含精通'])+'<small>若空裝數值尚未包含精通，選「空裝未含精通」補計氣血上限 +1,600、攻擊 +30。無須攜帶技能，僅計一次。</small></section>'+types.slice(0,3).map(t=>loadout('hero',t)).join('')+fold('攜帶技能　·　'+d.hero.skills.length+' 項',rotation(),'moves')+loadout('hero','武蘊')+practice()+settings()
 }
 const dreamForms=[
  {name:'百裂千擊',label:'一般',rate:609,damage:281155,time:2.15,cd:5.82},
  {name:'百裂千擊·連擊',label:'連擊',rate:413,damage:190668,time:1.26,cd:5.82},
  {name:'剎那',label:'本招',rate:180,damage:83148,cd:7.76},
- {name:'剎那·刃反',label:'刃反',rate:360,monster:720}
+ {name:'剎那·刃反',label:'刃反',rate:360,monster:720},
+ {name:'月輪',label:'月起',rate:86,damage:39842,cd:13.58,hint:'第一段 · 鎖魂 3 層，浮空約 1.8 秒。'},
+ {name:'月輪·漫天',label:'漫天',rate:331,damage:152992,hint:'第二段 · 鎖魂 2 層，追擊約 1.2 秒。請填實際追擊次數。'},
+ {name:'荊軻現匕',label:'一般',level:60,rate:274,cd:5.82,hint:'一般與連擊共用冷卻。'},
+ {name:'荊軻現匕·連擊',label:'連擊',level:60,rate:274,cd:5.82,hint:'連擊加快出招，傷害倍率不變。'},
+ {name:'荊軻三現',label:'荊軻三現',level:60,rate:135,hits:3,hint:'影攝魂後觸發。填三連斬的次數，每次共 405%，不可由無盡·滅的影子模仿。'}
 ]
 function dreamForm(name){return d.hero.job==='碎夢'&&dreamForms.find(v=>v.name===name)}
 function dreamParams(v,arena=false){
  const rate=arena?v.rate:(v.monster||v.rate)
- return {mode:'手填倍率',rate,elem:rate,flat:0,hits:1}
+ return {mode:'手填倍率',rate,elem:rate,flat:0,hits:v.hits||1}
 }
+function dreamRate(v,r=v.rate){return r+'%'+(v.hits?' × '+v.hits:'')}
 function dreamOptions(name,p){
  const v=dreamForm(name)
  if(!v)return ''
  const arena=p==='duel',r=dreamParams(v,arena).rate
- return '<div class="tabs">'+btn('套用'+v.label+' '+r+'%','dream:'+dreamForms.indexOf(v)+':'+p)+(!arena&&v.cd?btn('套用倍率與冷卻 '+v.cd+' 秒','dreamCD:'+dreamForms.indexOf(v)+':'+p):'')+'</div><small>53 級化境 · 整招一次，攻擊與元素暫用相同倍率。'+(v.monster?'只計額外斬擊，請依實際觸發試算。':v.time?'施放 '+v.time+' 秒。':'封脈 3 秒，無敵 0.6 秒。')+'</small>'
+ return '<div class="tabs">'+btn('套用'+v.label+' '+dreamRate(v,r),'dream:'+dreamForms.indexOf(v)+':'+p)+(!arena&&v.cd?btn('套用倍率與冷卻 '+v.cd+' 秒','dreamCD:'+dreamForms.indexOf(v)+':'+p):'')+'</div><small>'+(v.level||53)+' 級化境 · '+(v.hits?'每段 '+v.rate+'%，共 '+v.hits+' 段':'整招一次')+'，攻擊與元素暫用相同倍率。'+(v.hint||(v.monster?'只計額外斬擊，請依實際觸發試算。':v.time?'施放 '+v.time+' 秒。':'封脈 3 秒，無敵 0.6 秒。'))+'</small>'
 }
 function dreamBook(){
  if(d.hero.job!=='碎夢')return ''
  const row=i=>{
   const v=dreamForms[i],r=v.monster||v.rate
   const exists=d.hero.skills.some(m=>m.name===v.name)
-  return '<div class="stageResult"><strong>'+v.label+'　'+r+'%</strong>　'+(v.damage?'面板 '+fmt(v.damage)+(v.time?'　施放 '+v.time+' 秒':''):'對玩家 360% · 對怪物 720%')+'<div class="tabs">'+btn(exists?'查看已攜帶的'+v.name:'加入'+v.name,'dreamAdd:'+i)+'</div></div>'
+  return '<div class="stageResult"><strong>'+v.label+'　'+dreamRate(v,r)+'</strong>　'+(v.damage?'面板 '+fmt(v.damage)+(v.time?'　施放 '+v.time+' 秒':''):v.monster?'對玩家 360% · 對怪物 720%':v.hits?'三段共 405%':'')+'<div class="tabs">'+btn(exists?'查看已攜帶的'+v.name:'加入'+v.name,'dreamAdd:'+i)+'</div></div>'
  }
- return fold('碎夢流派技能　·　53 級化境','<p>外功金傷害。面板數字供對照，試算用整招倍率，攻擊與元素暫用相同百分比，段數設為 1。新增後請填次數或選擇冷卻間隔。進階、化境與武蘊效果不另疊加。</p><div class="two"><div class="strip"><h3>百裂千擊　·　5.82 秒</h3><small>持續 · 弱控 · 半徑 3 扇形</small>'+row(0)+row(1)+'<p>向前揮砍，命中獲得 1 個無盡刃。極意期間施放額外格擋 +350。一般與連擊共用同一招，混用時請分配次數，勿同時按滿冷卻。</p><p>逐風 · 傷害 +10%　穿雲 · 傷害 +6%</p><p>武蘊「涯夢」解鎖後，首領克制 +15%、多一段攻擊、技能傷害 +20%。可移動施放，對移動目標傷害加深 5%。期間首領抵禦 +20%，持續觸發一夢千一。</p></div><div class="strip"><h3>剎那　·　7.76 秒</h3><small>群體 · 無敵 · 反擊 · 半徑 4 圓形</small>'+row(2)+row(3)+'<p>突進繞圈返回原地，聚攏敵人，命中獲得 1 個無盡刃。封脈 3 秒、無敵 0.6 秒、反擊 1～3 秒。</p><p>白駒 · 無敵時間 +20%。刃反 · 施放後 8 秒內以無敵避開攻擊時，追加一次本招 200% 的斬擊，對怪物翻倍。僅填實際觸發次數。</p><p>回斬 1 級 · 改為朝目標圓形斬擊，可用燕迴風調整位置。鎖魂印記在 8 秒內隨流派技能命中追加傷害，派生燕迴風途經鎖定敵人時結算所有層數。倍率待補。</p></div></div>','dreamBook')
+ return fold('碎夢流派技能　·　53／60 級化境','<p>面板傷害供對照，攻擊與元素暫用相同倍率。荊軻三現分 3 段，其餘依各列倍率計一次。新增後請填次數或選擇冷卻間隔。進階、化境與武蘊效果不另疊加。</p><div class="two"><div class="strip"><h3>百裂千擊　·　53 級　·　5.82 秒</h3><small>持續 · 弱控 · 半徑 3 扇形</small>'+row(0)+row(1)+'<p>向前揮砍，命中獲得 1 個無盡刃。極意期間施放額外格擋 +350。一般與連擊共用同一招，混用時請分配次數，勿同時按滿冷卻。</p><p>逐風 · 傷害 +10%　穿雲 · 傷害 +6%</p><p>武蘊「涯夢」解鎖後，首領克制 +15%、多一段攻擊、技能傷害 +20%。可移動施放，對移動目標傷害加深 5%。期間首領抵禦 +20%，持續觸發一夢千一。</p></div><div class="strip"><h3>剎那　·　53 級　·　7.76 秒</h3><small>群體 · 無敵 · 反擊 · 半徑 4 圓形</small>'+row(2)+row(3)+'<p>突進繞圈返回原地，聚攏敵人，命中獲得 1 個無盡刃。封脈 3 秒、無敵 0.6 秒、反擊 1～3 秒。</p><p>白駒 · 無敵時間 +20%。刃反 · 施放後 8 秒內以無敵避開攻擊時，追加一次本招 200% 的斬擊，對怪物翻倍。僅填實際觸發次數。</p><p>回斬 1 級 · 改為朝目標圓形斬擊，可用燕迴風調整位置。鎖魂印記在 8 秒內隨流派技能命中追加傷害，派生燕迴風途經鎖定敵人時結算所有層數。倍率待補。</p></div>'+
+ '<div class="strip"><h3>月輪　·　53 級　·　13.58 秒</h3><small>單體 · 強控 · 位移 · 距離 14 · 外功金傷害</small>'+row(4)+row(5)+
+ '<p>月起標記目標，獲得 1 個無盡刃並施加 3 層鎖魂，浮空約 1.8 秒。漫天額外施放距離 +7，瞬移追擊約 1.2 秒，再加 2 層鎖魂。兩段共 417%，請分別填寫施放與追擊次數。</p>'+
+ '<p>狩獵 · 刀光命中使目標受到傷害加深 5%，持續 6 秒。除蕩 · 7 秒內後續 3 次攻擊附加碎盾，上限為目標最大氣血的 15%，影碎盾衰減 30%。</p>'+
+ '<p>月佑 · 使用漫天時內外功格擋各 +305。月影 · 施放時若遭強控，自動後跳解控。以上條件效果不加入常駐面板。</p></div>'+
+ '<div class="strip"><h3>荊軻現匕　·　60 級　·　5.82 秒</h3><small>爆發 · 位移 · 依截圖等級試算</small>'+row(6)+row(7)+row(8)+
+ '<p>命中獲得 1 個無盡刃，對當前鎖定目標結算所有鎖魂層數。連擊加快出招。施展影攝魂後可觸發三連斬，無盡·滅的影子無法模仿。三種出招請分配次數，避免重複計算。</p>'+
+ '<p>逐風 · 傷害 +10%。刺秦 1 級 · 傷害 +15%，若斬擊未擊殺玩家，一定時間內下次使用傷害 +50%。鎖魂終結與條件增傷未另計。</p>'+
+ '<p>精通 · 全職業氣血上限 +1,600、攻擊 +30，無須裝配。可在角色養成設定是否補計。項鍊等級不再加到截圖的 60 級，指定技能增傷依打造選項另計。</p></div></div>','dreamBook')
 }
 function useDream(act,i,p){
  const v=dreamForms[i]
