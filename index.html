@@ -99,7 +99,7 @@ nav{position:sticky;top:0;z-index:4;background:#0b252df5;margin-bottom:14px;flex
 .weaponLayout input,.weaponLayout select{width:100%;min-width:0;font-size:16px}
 .weaponLayout input{color:#ffdc98}
 .weaponLayout p{font-size:13px;margin:6px 0}
-#heroCraft>.shopGrid{margin-top:12px}
+#heroCraft>.shopCard+.shopCard,#heroCraft>.shopGrid{margin-top:12px}
 .stageGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stageGrid label{display:block;font-size:13px;color:#b8d6d6;margin:0}
 .stageGrid select,.stagePreset{display:block;width:100%;font-size:16px;padding:7px 3px;margin:3px 0 0;min-height:38px}
@@ -317,35 +317,53 @@ const weaponArts=[
  {name:'層巒蘊力',type:'競技 · 攻擊',blue:true,trigger:q=>'每 5 秒累積 1 層蘊力，最多 4 層。攻擊消耗全部層數，附加 '+[100,150,200,250][q]+'% 攻擊的土傷，有傷害上限。每層攻擊 +'+[200,300,400,500][q]+'、流派克制 +'+[0.2,0.3,0.4,0.5][q]+'%，持續 8 秒，冷卻 10 秒。'},
  {name:'倚岳擎虹',type:'通用 · 輔助',blue:true,trigger:q=>'戰鬥中施放強化技能，自身和附近隊友攻擊 +'+[320,480,640,800][q]+'、全元素攻擊 +'+[200,300,400,500][q]+'，不可疊加。附近無隊友時自身效果翻倍。持續 12 秒，冷卻 15 秒。'}
 ]
-function readCraft(raw){
- const art=weaponArts.find(a=>a.name===raw?.name)
+const armorDR=q=>({'傷害減免%':q+1})
+const armorArts=[
+ {name:'疊瑛償露',type:'通用 · 防禦',fixed:q=>({防禦:[0,900,1200,1500][q]}),trigger:q=>'戰鬥中每 5 秒獲得 1 枚神瑛，最多持有 2 枚。單次受傷超過氣血上限 15% 時，消耗 1 枚回復實際傷害的 '+[0,10,15,20][q]+'% 氣血，不受重創影響，回復量有上限。'},
+ {name:'逐潮凝鎧',type:'通用 · 防禦',trigger:q=>'受擊後獲得相當於氣血上限 '+[0,4,6,8][q]+'% 的護盾，有上限。持續 6 秒，冷卻 10 秒。護盾消失時依剩餘時間提高全技能減免，最多 +'+[0,1200,1600,2000][q]+'，持續 8 秒。'},
+ {name:'承念抵厄',type:'通用 · 防禦',fixed:armorDR,trigger:q=>'戰鬥中每 6 秒隨機獲得防禦 +'+[0,900,1200,1500][q]+'、全元素抗性 +'+[0,300,400,500][q]+' 其中一項或兩項，持續 6 秒。'},
+ {name:'屏御佑危',type:'通用 · 防禦',blue:true,fixed:armorDR,trigger:q=>'氣血高於上限的 50% 時，額外獲得防禦 +'+[750,1000,1250,1500][q]+'。'},
+ {name:'破穹疊障',type:'競技 · 防禦',blue:true,fixed:armorDR,trigger:q=>'受擊時依敵方破盾提高氣盾，最多 +'+[800,1200,1600,2000][q]+'，持續 8 秒，冷卻 12 秒。'},
+ {name:'浩元守勢',type:'通用 · 防禦',blue:true,fixed:q=>({防禦:[600,900,1200,1500][q]}),trigger:q=>'遭同一目標連續攻擊後，6 秒內來自該目標的傷害降低 '+[2,3,4,5][q]+'%，對應流派抵禦 +'+[400,600,800,1000][q]+'，冷卻 10 秒。'}
+]
+const craftSlots={
+ weapon:{slot:6,arts:weaponArts,rolls:weaponRolls,note:'內外功攻擊依職業擇一計入。'},
+ wrist:{slot:1,arts:armorArts,rolls:{外功防禦:['102～1828','1524～3555'],內功防禦:['102～1828','1524～3555'],外功破防:['27～482','401～936'],內功破防:['27～482','401～936']},note:'內外功防禦分開計入，破防依職業擇一計入。'},
+ chest:{slot:3,arts:armorArts,rolls:{氣血上限:null,元素攻擊:null},note:'依胸甲實際數值填寫，與護腕分開儲存。'}
+}
+const craftIds=Object.keys(craftSlots)
+function readCraft(raw,id='weapon'){
+ const art=craftSlots[id].arts.find(a=>a.name===raw?.name)
  const quality=craftColors.slice(art?.blue?0:1).includes(raw?.quality)?raw.quality:'橙'
  const rolls={}
- for(const k of Object.keys(weaponRolls)){
+ for(const k of Object.keys(craftSlots[id].rolls)){
   const v=raw?.rolls?.[k]
   rolls[k]=Number.isSafeInteger(v)&&v>=0&&v<=1e9?v:0
  }
  return {name:art?.name||'',quality,rolls}
 }
-function craftStats(c,job){
- const art=weaponArts.find(a=>a.name===c.name),q=craftColors.indexOf(c.quality),kind=attackKey(job)
+function craftStats(c,job,id='weapon'){
+ const art=craftSlots[id].arts.find(a=>a.name===c.name),q=craftColors.indexOf(c.quality),kind=attackKey(job)
  const fixed=art?.fixed?.(q)||{}
- const manual={最小攻擊:c.rolls['最小'+kind],最大攻擊:c.rolls['最大'+kind],元素攻擊:c.rolls.元素攻擊}
+ const manual=id==='chest'?{...c.rolls}:id==='wrist'?{
+  外功防禦:c.rolls.外功防禦,內功防禦:c.rolls.內功防禦,破防:c.rolls[kind.slice(0,2)+'破防']
+ }:{最小攻擊:c.rolls['最小'+kind],最大攻擊:c.rolls['最大'+kind],元素攻擊:c.rolls.元素攻擊}
  return {art,q,kind,fixed,manual}
 }
-function craftPreview(){
- const {art,q,kind,fixed,manual}=craftStats(d.hero.workshop.weapon,d.hero.job)
- const line=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k+' +'+fmt(v)).join('、')||'無'
- return '<div class="stageResult"><strong>手填加成 · '+kind.slice(0,2)+'</strong><br>'+line(manual)+'</div>'+
+function craftPreview(id='weapon'){
+ const {art,q,kind,fixed,manual}=craftStats(d.hero.workshop[id],d.hero.job,id)
+ const line=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k.endsWith('%')?k.slice(0,-1)+' +'+fmt(v)+'%':k+' +'+fmt(v)).join('、')||'無'
+ return '<div class="stageResult"><strong>手填加成 · '+(id==='chest'?'胸甲':id==='wrist'?kind.slice(0,2)+'破防':kind.slice(0,2))+'</strong><br>'+line(manual)+'</div>'+
  (art?'<div class="stageResult"><strong>常駐特技 · '+art.type+'</strong><br>'+line(fixed)+'</div><div class="stageResult"><b>觸發效果 · 不計入面板</b><br>'+art.trigger(q)+'</div>':'')
 }
-function weaponCraftView(){
- const c=d.hero.workshop.weapon,art=weaponArts.find(a=>a.name===c.name),prefix='hero.workshop.weapon.'
+function craftView(id){
+ const {slot,arts,rolls,note}=craftSlots[id],label=shopLabel(slot)
+ const c=d.hero.workshop[id],art=craftSlots[id].arts.find(a=>a.name===c.name),prefix='hero.workshop.'+id+'.'
  const labels=['首領專屬特技','非首領特技']
- const options=labels.map((label,j)=>'<optgroup label="'+label+'">'+weaponArts.filter(a=>Number(!!a.blue)===j).map(a=>'<option '+(a===art?'selected':'')+'>'+a.name+'</option>').join('')+'</optgroup>').join('')
+ const options=labels.map((label,j)=>'<optgroup label="'+label+'">'+arts.filter(a=>Number(!!a.blue)===j).map(a=>'<option '+(a===art?'selected':'')+'>'+a.name+'</option>').join('')+'</optgroup>').join('')
  const qualities=craftColors.map((v,j)=>j||art?.blue?'<option value="'+v+'" '+(c.quality===v?'selected':'')+'>'+v+' · '+(j+1)*2000+' 分</option>':'').join('')
- const inputs=Object.entries(weaponRolls).map(([k,r])=>'<label class="rollRow"><span>'+k+'<small>普通 '+r[0]+'　強化 '+r[1]+'</small></span><input aria-label="武器打造'+k+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-path="'+prefix+'rolls.'+k+'" value="'+(c.rolls[k]||'')+'"></label>').join('')
- return '<div class="shopCard">'+shopHead(6)+'<div class="weaponLayout"><div><div class="two"><label>啟用特技<select data-path="'+prefix+'name"><option value="">未選擇</option>'+options+'</select></label><label>特技品質<select data-path="'+prefix+'quality" '+(art?'':'disabled')+'>'+qualities+'</select></label></div><div id="craftPreview" aria-live="polite">'+craftPreview()+'</div></div><div><strong>武器打造額外數值</strong><p>只填黃色加成。切換特技保留手填值，內外功依職業擇一計入。</p>'+inputs+'<button data-clear-rolls="1">清空手填值</button></div></div></div>'
+ const inputs=Object.entries(rolls).map(([k,r])=>'<label class="rollRow"><span>'+k+(r?'<small>普通 '+r[0]+'　強化 '+r[1]+'</small>':'')+'</span><input aria-label="'+label+'打造'+k+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-path="'+prefix+'rolls.'+k+'" value="'+(c.rolls[k]||'')+'"></label>').join('')
+ return '<div class="shopCard">'+shopHead(slot)+'<div class="weaponLayout"><div><div class="two"><label>啟用特技<select aria-label="'+label+'啟用特技" data-path="'+prefix+'name"><option value="">未選擇</option>'+options+'</select></label><label>特技品質<select aria-label="'+label+'特技品質" data-path="'+prefix+'quality" '+(art?'':'disabled')+'>'+qualities+'</select></label></div><div id="craftPreview'+id+'" aria-live="polite">'+craftPreview(id)+'</div></div><div><strong>'+label+'打造額外數值</strong><p>只填黃色加成。切換特技保留手填值。'+note+'</p>'+inputs+'<button data-clear-rolls="'+id+'" aria-label="'+label+'清空手填值">清空手填值</button></div></div></div>'
 }
 
 function workshopData(raw){
@@ -368,7 +386,7 @@ function workshopData(raw){
   return Number.isInteger(n)&&n>=0&&n<=100&&n%10===0?n:0
  }))
  const legacy=stages.map((levels,i)=>!levels.some(Boolean)&&Object.values(boosts[i]).some(Boolean)&&raw?.legacy?.[i]!==false)
- return {weapon:readCraft(raw?.weapon),boosts,stones,stages,legacy,records:jadeRecords(raw?.records)}
+ return {...Object.fromEntries(craftIds.map(id=>[id,readCraft(raw?.[id],id)])),boosts,stones,stages,legacy,records:jadeRecords(raw?.records)}
 }
 function migrate(x){
  x.hero.workshop=workshopData(x.hero.workshop)
@@ -861,8 +879,10 @@ function stageInfo(work,i){
 }
 function stageBonus(work,i){return stageInfo(work,i).bonus}
 function applyWorkshop(s,work){
- const {manual,fixed}=craftStats(work.weapon,d.hero.job)
- for(const group of [manual,fixed])for(const [k,v] of Object.entries(group))if(v)add(s,k,v)
+ for(const id of craftIds){
+  const {manual,fixed}=craftStats(work[id],d.hero.job,id)
+  for(const group of [manual,fixed])for(const [k,v] of Object.entries(group))if(v)add(s,k,v)
+ }
  for(let i=0;i<slots.length;i++){
   const bonus=stageBonus(work,i)
   if(bonus)apply(s,Object.entries(bonus).filter(([,val])=>val).map(([key,val])=>({key,val})))
@@ -974,7 +994,7 @@ function workshopView(){
  const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(stageCard).join('')
  const grid=html=>'<div class="shopGrid">'+html+'</div>'
  const boost=fold('裝備強化　·　12 個部位','<p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階待補，只計入前五階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。12 個欄位均可套用實測組合。換裝保留設定。</p>'+grid(cards),'heroEnhance')
- const forge=fold('裝備打造　·　6 個部位',weaponCraftView()+grid(forgeSlots.filter(i=>i!==6).map(i=>'<div class="shopCard">'+shopHead(i)+'<small>打造效果待補</small></div>').join('')),'heroCraft')
+ const forge=fold('裝備打造　·　6 個部位',craftIds.map(craftView).join('')+grid(forgeSlots.filter(i=>!craftIds.some(id=>craftSlots[id].slot===i)).map(i=>'<div class="shopCard">'+shopHead(i)+'<small>打造效果待補</small></div>').join('')),'heroCraft')
  return boost+forge+fold('鑲嵌玉石　·　32 孔',jadeView(work,grid),'heroStones')
 }
 const jadeOptions=(items,selected)=>items.map(n=>'<option value="'+esc(n)+'" '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')
@@ -1291,17 +1311,18 @@ function chooseTab(i){tab=i;render(false);scrollTo(0,0)}
 function resetChoice(){d.choice=0;d.group=d.hero.skills.length?'攜帶技能':d.hero.job;if(!d.hero.skills.length)d.duel=move(split(book[d.hero.job])[0]);ensureDuel()}
 function update(e){
  let el=e.target,p=el.dataset.path
- if(p?.startsWith('hero.workshop.weapon.')){
-  const c=d.hero.workshop.weapon
+ const id=p?.split('.')[2]
+ if(p?.startsWith('hero.workshop.')&&craftIds.includes(id)){
+  const c=d.hero.workshop[id]
   if(p.includes('.rolls.')){
    const n=Math.min(1e9,Math.max(0,Math.trunc(+el.value||0)))
    put(p,n)
    if(e.type==='change')el.value=n||''
-   $('craftPreview').innerHTML=craftPreview()
+   $('craftPreview'+id).innerHTML=craftPreview(id)
    refresh()
   }else{
    put(p,el.value)
-   d.hero.workshop.weapon=readCraft(c)
+   d.hero.workshop[id]=readCraft(c,id)
    render()
   }
   save();return
@@ -1361,8 +1382,9 @@ function update(e){
 $('page').oninput=e=>{if(e.target.tagName==='INPUT')update(e)}
 $('page').onchange=update
 document.onclick=e=>{
- if(e.target.closest('[data-clear-rolls]')){
-  d.hero.workshop.weapon.rolls=readCraft().rolls
+ const clearCraft=e.target.closest('[data-clear-rolls]')?.dataset?.clearRolls
+ if(craftIds.includes(clearCraft)){
+  d.hero.workshop[clearCraft].rolls=readCraft(null,clearCraft).rolls
   render();save();return
  }
  const stageAction=e.target.closest('[data-clear-stage],[data-old-stage]')
