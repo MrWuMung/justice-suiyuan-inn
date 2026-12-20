@@ -333,13 +333,42 @@ const beltArts=[
  {name:'護氣築闕',type:'通用 · 防禦',blue:true,fixed:q=>({防禦:800+400*q,'防禦%':q+2})},
  {name:'納氣歸藏',type:'競技 · 防禦',blue:true,fixed:q=>({會心抗性:320+160*q,'會心防禦%':4+2*q})}
 ]
+const shoeArts=[
+ {name:'傾淚絳華',type:'通用 · 攻擊',fixed:q=>({元素攻擊:600+200*q,'技能增強%':q})},
+ {name:'汲厄頌殤',type:'通用 · 攻擊',fixed:q=>({攻擊:800+400*q,'技能增強%':q})},
+ {name:'狩魁蕩蒼',type:'副本 · 攻擊',blue:true,fixed:q=>({首領克制:800+400*q,'首領克制%':2+q})},
+ {name:'凜脈催元',type:'通用 · 攻擊',blue:true,fixed:q=>({會心:550+150*q,'會心傷害%':2+2*q})},
+ {name:'九曜裂宇',type:'競技 · 攻擊',blue:true,fixed:q=>({流派克制:1100+300*q,'會心傷害%':2+2*q})}
+]
+const necklaceArts={
+ 碎夢:[
+  {name:'百才通鳴',skill:'百裂千擊',branches:[]},
+  {name:'眾象共嶸',skill:'荊軻現匕',branches:['荊軻·影絕']},
+  {name:'江野化錦',skill:'無盡滅',branches:['無盡·寂滅']}
+ ]
+}
+function necklaceSlot(job){
+ const arts=(necklaceArts[job]||[]).map(a=>({...a,blue:true}))
+ return {job,slot:7,arts,rolls:{最小攻擊:['22～404','336～785'],最大攻擊:['27～494','411～960'],抗外會心:['34～616','513～1197'],抗內會心:['34～616','513～1197']},
+ note:job+'專用，切換職業會分開保存。'+(arts.length?'技能等級僅顯示，試算只套用指定技能的增傷。':'此職業特技與範圍待補，可先填寫加成。')}
+}
 const craftSlots={
  weapon:{slot:6,arts:weaponArts,rolls:weaponRolls,note:'內外功攻擊依職業擇一計入。'},
  wrist:{slot:1,arts:armorArts,rolls:{外功防禦:['102～1828','1524～3555'],內功防禦:['102～1828','1524～3555'],外功破防:['27～482','401～936'],內功破防:['27～482','401～936']},note:'內外功防禦分開計入，破防依職業擇一計入。'},
  chest:{slot:3,arts:armorArts,rolls:{氣血上限:['799～14371','11976 起，上限待確認'],元素攻擊:['27～493','411～959']},note:'依胸甲實際數值填寫，與護腕分開儲存。'},
  belt:{slot:4,arts:beltArts,rolls:{外功格擋:['18～321','267～624'],內功格擋:['18～321','267～624'],元素抗性:['18～312','260～607'],忽視元素抗性:['7～130','108～252']},note:'內外功格擋分開計入。氣血與防禦百分比暫以加完固定值後的面板試算。'}
 }
+craftSlots.shoes={slot:5,arts:shoeArts,rolls:craftSlots.belt.rolls,note:'鞋子與腰帶各自保存，內外功格擋分開計入。'}
+for(const job of schools)craftSlots['necklace'+job]=necklaceSlot(job)
 const craftIds=Object.keys(craftSlots)
+const activeCraftIds=job=>craftIds.filter(id=>!craftSlots[id].job||craftSlots[id].job===job)
+function necklaceBonus(a,m){
+ const n=a.項鍊強化
+ if(!n)return 0
+ const norm=x=>x.replace(/[·．・\s]/g,'')
+ const name=norm(m.name||'')
+ return [n.skill,...n.branches].some(x=>norm(x)===name)?n.pct:0
+}
 function readCraft(raw,id='weapon'){
  const art=craftSlots[id].arts.find(a=>a.name===raw?.name)
  const quality=craftColors.slice(art?.blue?0:1).includes(raw?.quality)?raw.quality:'橙'
@@ -353,7 +382,7 @@ function readCraft(raw,id='weapon'){
 function craftStats(c,job,id='weapon'){
  const art=craftSlots[id].arts.find(a=>a.name===c.name),q=craftColors.indexOf(c.quality),kind=attackKey(job)
  const fixed=art?.fixed?.(q)||{}
- const manual=(id==='chest'||id==='belt')?{...c.rolls}:id==='wrist'?{
+ const manual=!['weapon','wrist'].includes(id)?{...c.rolls}:id==='wrist'?{
   外功防禦:c.rolls.外功防禦,內功防禦:c.rolls.內功防禦,破防:c.rolls[kind.slice(0,2)+'破防']
  }:{最小攻擊:c.rolls['最小'+kind],最大攻擊:c.rolls['最大'+kind],元素攻擊:c.rolls.元素攻擊}
  return {art,q,kind,fixed,manual}
@@ -361,17 +390,18 @@ function craftStats(c,job,id='weapon'){
 function craftPreview(id='weapon'){
  const {art,q,kind,fixed,manual}=craftStats(d.hero.workshop[id],d.hero.job,id)
  const line=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k.endsWith('%')?k.slice(0,-1)+' +'+fmt(v)+'%':k+' +'+fmt(v)).join('、')||'無'
- return '<div class="stageResult"><strong>手填加成 · '+(id==='belt'?'腰帶':id==='chest'?'胸甲':id==='wrist'?kind.slice(0,2)+'破防':kind.slice(0,2))+'</strong><br>'+line(manual)+'</div>'+
- (art?'<div class="stageResult"><strong>常駐特技 · '+art.type+'</strong><br>'+line(fixed)+'</div>'+(art.trigger?'<div class="stageResult"><b>觸發效果 · 不計入面板</b><br>'+art.trigger(q)+'</div>':''):'')
+ return '<div class="stageResult"><strong>手填加成 · '+(id==='shoes'?'鞋子':id==='belt'?'腰帶':id==='chest'?'胸甲':id==='wrist'?kind.slice(0,2)+'破防':kind.slice(0,2))+'</strong><br>'+line(manual)+'</div>'+
+ (art?.skill?'<div class="stageResult"><strong>'+d.hero.job+' · '+art.skill+'及分支</strong><br>技能等級 +'+(5+q)+'、傷害 +'+(2+2*q)+'%'+(art.branches.length?'<br>已對應分支　'+art.branches.join('、'):'')+'</div>':art?'<div class="stageResult"><strong>常駐特技 · '+art.type+'</strong><br>'+line(fixed)+'</div>'+(art.trigger?'<div class="stageResult"><b>觸發效果 · 不計入面板</b><br>'+art.trigger(q)+'</div>':''):'')
 }
 function craftView(id){
  const {slot,arts,rolls,note}=craftSlots[id],label=shopLabel(slot)
  const c=d.hero.workshop[id],art=craftSlots[id].arts.find(a=>a.name===c.name),prefix='hero.workshop.'+id+'.'
  const labels=['首領專屬特技','非首領特技']
- const options=labels.map((label,j)=>'<optgroup label="'+label+'">'+arts.filter(a=>Number(!!a.blue)===j).map(a=>'<option '+(a===art?'selected':'')+'>'+a.name+'</option>').join('')+'</optgroup>').join('')
+ const options=labels.map((label,j)=>!arts.some(a=>Number(!!a.blue)===j)?'':'<optgroup label="'+label+'">'+arts.filter(a=>Number(!!a.blue)===j).map(a=>'<option value="'+a.name+'" '+(a===art?'selected':'')+'>'+a.name+(a.skill?' · '+a.skill:'')+'</option>').join('')+'</optgroup>').join('')
  const qualities=craftColors.map((v,j)=>j||art?.blue?'<option value="'+v+'" '+(c.quality===v?'selected':'')+'>'+v+' · '+(j+1)*2000+' 分</option>':'').join('')
- const inputs=Object.entries(rolls).map(([k,r])=>'<label class="rollRow"><span>'+k+(r?'<small>普通 '+r[0]+'　強化 '+r[1]+'</small>':'')+'</span><input aria-label="'+label+'打造'+k+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-path="'+prefix+'rolls.'+k+'" value="'+(c.rolls[k]||'')+'"></label>').join('')
- return '<div class="shopCard">'+shopHead(slot)+'<div class="weaponLayout"><div><div class="two"><label>啟用特技<select aria-label="'+label+'啟用特技" data-path="'+prefix+'name"><option value="">未選擇</option>'+options+'</select></label><label>特技品質<select aria-label="'+label+'特技品質" data-path="'+prefix+'quality" '+(art?'':'disabled')+'>'+qualities+'</select></label></div><div id="craftPreview'+id+'" aria-live="polite">'+craftPreview(id)+'</div></div><div><strong>'+label+'打造額外數值</strong><p>只填黃色加成。切換特技保留手填值。'+note+'</p>'+inputs+'<button data-clear-rolls="'+id+'" aria-label="'+label+'清空手填值">清空手填值</button></div></div></div>'
+ const fieldName=k=>!craftSlots[id].job?k:k.replace('攻擊',attackKey(d.hero.job)).replace('會心','功會心')
+ const inputs=Object.entries(rolls).map(([k,r])=>'<label class="rollRow"><span>'+fieldName(k)+(r&&(!craftSlots[id].job||arts.length)?'<small>普通 '+r[0]+'　強化 '+r[1]+'</small>':'')+'</span><input aria-label="'+label+'打造'+fieldName(k)+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-path="'+prefix+'rolls.'+k+'" value="'+(c.rolls[k]||'')+'"></label>').join('')
+ return '<div class="shopCard">'+shopHead(slot)+'<div class="weaponLayout"><div><div class="two"><label>'+(craftSlots[id].job?d.hero.job+' · ':'')+'啟用特技<select '+(arts.length?'':'disabled')+' aria-label="'+label+'啟用特技" data-path="'+prefix+'name"><option value="">'+(arts.length?'未選擇':d.hero.job+'特技待補')+'</option>'+options+'</select></label><label>特技品質<select aria-label="'+label+'特技品質" data-path="'+prefix+'quality" '+(art?'':'disabled')+'>'+qualities+'</select></label></div><div id="craftPreview'+id+'" aria-live="polite">'+craftPreview(id)+'</div></div><div><strong>'+label+'打造額外數值</strong><p>只填黃色加成。切換特技保留手填值。'+note+'</p>'+inputs+'<button data-clear-rolls="'+id+'" aria-label="'+label+'清空手填值">清空手填值</button></div></div></div>'
 }
 
 function workshopData(raw){
@@ -456,7 +486,7 @@ function total(who='hero',g=null){
  for(const k of Object.keys(observed))if(clothes.points)add(s,k,clothes.points)
  if(clothes.think)add(s,robeStat(a),600)
  const season=seasonBonus(a.load.裝備)+clothes.pct
- if(season)s['首領克制%']=season
+ if(season)add(s,'首領克制%',season)
  const suit=baiState(a.load.裝備)
  apply(s,suit.mods)
  if(suit.mods.length)s.百鍊加成=suit.rows.filter(r=>r.active&&r.effect).map(r=>r.side+r.tier+'階 '+r.n+'件').join('、')
@@ -526,16 +556,19 @@ function hit(a,t,pve,m=move(),z=d.calc){
  let up=Math.max(0,1+(cyclePct+a['增傷%']+a['技能增強%']+(pve?a['怪物克制%']:a['流派克制%']))/100)
  let down=cap(1-(f(t,'傷害減免%')+f(t,'技能減免%')+f(t,'技能傷害減免%')+(pve?0:f(t,'流派抵禦%')))/100)
  let normal=(phys+elem)*adj*up*down*(K('技能常數')+Math.max(0,a.技能增強))/(K('技能常數')+Math.max(0,f(t,'技能減免')))*(pve?(a.藏機?1.05:1):z.競技倍率/100*(1+.05*(a.競技特效?.length||0)))
+ const neck=necklaceBonus(a,m)
+ normal*=1+neck/100
  let crit=normal*Math.max(1,(a['會心傷害%']-f(t,'會心防禦%'))/100),avg=h*(normal+(crit-normal)*c)*m.hits
- return {h,c,normal,crit,avg,converted,cyclePct:Math.round((cyclePct-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
+ return {h,c,normal,crit,avg,converted,neck,shoe:pve?a.鞋子首領:0,cyclePct:Math.round((cyclePct-(pve?f(a,'鞋子首領'):0)-(pve?f(a,'百鍊首領'):0))*100)/100,bai:a.百鍊加成,pierce,ignore,teamResist:pve?f(a,'首領抵禦%'):0,mirror:pve&&a.藏機,arena:!pve&&a.競技特效}
 }
 function raid(a=total()){
  if(a.喝彩)a={...a,首領克制:a.首領克制-200+200*5/duration}
  let t=target(),s=hit(a,t,true),baseHit=hit(sample,dummy,true,move(),freshSettings),factor=s.avg/baseHit.avg,b=1+d.buff.增傷*cap(d.buff.覆蓋率/100)/100
  let rows=d.hero.skills.map(m=>{
   const {count,affected}=casts(m)
-  const unit=m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor:hit(a,t,true,m).avg
-  return {...m,count,affected,value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
+  const neck=necklaceBonus(a,m)
+  const unit=m.mode==='圖 5 參照'?m.ref*10000/(m.baseCount||1)*factor*(1+neck/100):hit(a,t,true,m).avg
+  return {...m,count,affected,neck,value:unit*b*(count+affected*Math.max(-100,m.hpBonus)/100)}
  })
  return {...s,lion:a.喝彩,rows,total:sum(rows.map(r=>r.value))}
 }
@@ -896,8 +929,10 @@ function stageInfo(work,i){
 }
 function stageBonus(work,i){return stageInfo(work,i).bonus}
 function applyWorkshop(s,work){
- for(const id of craftIds){
-  const {manual,fixed}=craftStats(work[id],d.hero.job,id)
+ for(const id of activeCraftIds(d.hero.job)){
+  const {manual,fixed,art,q}=craftStats(work[id],d.hero.job,id)
+  if(art?.skill)s.項鍊強化={skill:art.skill,branches:art.branches,pct:2+2*q}
+  if(id==='shoes'&&fixed['首領克制%'])s.鞋子首領=fixed['首領克制%']
   for(const group of [manual,fixed])for(const [k,v] of Object.entries(group))if(v)add(s,k,v)
  }
  for(let i=0;i<slots.length;i++){
@@ -1011,7 +1046,7 @@ function workshopView(){
  const cards=[6,0,1,2,3,4,5,7,8,9,10,11].map(stageCard).join('')
  const grid=html=>'<div class="shopGrid">'+html+'</div>'
  const boost=fold('裝備強化　·　12 個部位','<p>從第 3 階開始選擇時，空白的前兩階會自動設為 100%。也可直接套用實測組合。第 6 階待補，只計入前五階。</p><p>截圖實測與推算值都會加入角色面板。飾品以四組數據反推，其他部位依飾品的各階比例及該部位實測差值推算，合計後取整。12 個欄位均可套用實測組合。換裝保留設定。</p>'+grid(cards),'heroEnhance')
- const forge=fold('裝備打造　·　6 個部位',craftIds.map(craftView).join('')+grid(forgeSlots.filter(i=>!craftIds.some(id=>craftSlots[id].slot===i)).map(i=>'<div class="shopCard">'+shopHead(i)+'<small>打造效果待補</small></div>').join('')),'heroCraft')
+ const forge=fold('裝備打造　·　6 個部位',activeCraftIds(d.hero.job).map(craftView).join(''),'heroCraft')
  return boost+forge+fold('鑲嵌玉石　·　32 孔',jadeView(work,grid),'heroStones')
 }
 const jadeOptions=(items,selected)=>items.map(n=>'<option value="'+esc(n)+'" '+(n===selected?'selected':'')+'>'+esc(n)+'</option>').join('')
@@ -1252,12 +1287,12 @@ function pve(){
  return '<div class="row raidTitle"><h2>副本木樁</h2>'+field('target','',['團本木樁，淨土','自訂木樁'])+'</div><div id="result"></div>'+fold('木樁屬性',(p==='custom'?field('custom.名稱','木樁名稱'):'')+group(p,Object.keys(dummy).slice(1))+'<div class="tabs">'+btn('還原淨土數值','resetRaid')+(p==='raid'?btn('複製為自訂木樁','clone'):'')+'</div>','wood')+fold('攜帶技能與血量條件　·　同步首頁',rotation(),'moves')+fold('額外增益','<div class="grid">'+field('buff.名稱','增益名稱')+field('buff.增傷','額外增傷 %')+field('buff.覆蓋率','覆蓋率 %')+'</div><p>只填尚未計入的增益。套用預設會替換名稱和增傷，覆蓋率請依實戰調整。</p><div class="tabs">'+btn('套用潮光「清泉·悟」53 級（+1.2%）','spring')+btn('停用增益','noBuff')+'</div><p>清泉沐浴期間造成的傷害提高 1.2%。</p>','buff')+settings()
 }
 function effectReport(r){
- return (r.bai?'<p>百鍊 · '+r.bai+'（克制百分比估算增傷，抵禦百分比估算減傷）</p>':'')+(r.pierce?'<p>斷義 · 對首領破防 +'+fmt(r.pierce)+'</p>':'')+(r.ignore?'<p>蒼離 · 對首領忽視元素抗性 +'+fmt(r.ignore)+'</p>':'')+(r.arena?'<p>'+r.arena.join('、')+' · 對該目標傷害 +'+5*r.arena.length+'%'+(r.arena.length>1?'（兩項加成按相加估算）':'')+'</p>':'')+(r.lion?'<p>喝彩 · 估算觸發一次，首領克制 +200 按 5 秒覆蓋率計入。</p>':'')+(r.teamResist?'<p>陰陽惑心傘 · 全隊首領抵禦 +'+r.teamResist+'%（不影響輸出）</p>':'')+(r.cyclePct?'<p>六道冥途 · 首領克制 +'+percent(r.cyclePct)+'（按副本增傷估算）</p>':'')+(r.converted?'<p>定瀾 · 溢出命中轉為會心 +'+fmt(r.converted)+'</p>':'')+(r.mirror?'<p>藏機 · 以朱顏狀態王熙鳳試算，傷害 +5%</p>':'')
+ return (r.neck?'<p>項鍊 · 本招傷害 +'+r.neck+'%</p>':'')+(r.shoe?'<p>鞋子 · 首領克制 +'+r.shoe+'%（按副本增傷估算）</p>':'')+(r.bai?'<p>百鍊 · '+r.bai+'（克制百分比估算增傷，抵禦百分比估算減傷）</p>':'')+(r.pierce?'<p>斷義 · 對首領破防 +'+fmt(r.pierce)+'</p>':'')+(r.ignore?'<p>蒼離 · 對首領忽視元素抗性 +'+fmt(r.ignore)+'</p>':'')+(r.arena?'<p>'+r.arena.join('、')+' · 對該目標傷害 +'+5*r.arena.length+'%'+(r.arena.length>1?'（兩項加成按相加估算）':'')+'</p>':'')+(r.lion?'<p>喝彩 · 估算觸發一次，首領克制 +200 按 5 秒覆蓋率計入。</p>':'')+(r.teamResist?'<p>陰陽惑心傘 · 全隊首領抵禦 +'+r.teamResist+'%（不影響輸出）</p>':'')+(r.cyclePct?'<p>六道冥途 · 首領克制 +'+percent(r.cyclePct)+'（按副本增傷估算）</p>':'')+(r.converted?'<p>定瀾 · 溢出命中轉為會心 +'+fmt(r.converted)+'</p>':'')+(r.mirror?'<p>藏機 · 以朱顏狀態王熙鳳試算，傷害 +5%</p>':'')
 }
 function raidReport(){
  const r=raid(),rows=r.rows.slice().sort((a,b)=>b.value-a.value),share=m=>r.total?m.value/r.total:0
  const part=k=>sum(rows.filter(m=>m.kind===k).map(m=>m.value))
- const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+(100*share(m))+'%"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
+ const row=m=>'<div class="entry raidRow"><div>'+esc(m.name||'未命名技能')+(m.neck?' · 項鍊 +'+m.neck+'%':'')+(m.kind==='輔助'?' · 輔助':'')+'<i class="bar" style="--p:'+(100*share(m))+'%"></i></div><span>'+(m.name==='其餘傷害'&&m.ref?'—':fmt(m.count))+'</span><span>'+fmt(m.value)+'</span><strong>'+pct(share(m))+'</strong></div>'
  return '<section class="report"><div class="row"><h3>'+heroLabel()+'　·　'+esc(target().名稱)+'</h3><strong>240 秒結算</strong></div><div class="hero">'+ring('會心',r.c)+'<div class="center"><small>預估每秒傷害（DPS）</small><br><b>'+fmt(r.total/duration)+'</b><p>總傷害　<strong>'+fmt(r.total)+'</strong></p></div>'+ring('命中',r.h)+'</div>'+effectReport(r)+(rows.some(m=>m.kind==='輔助')?'<p>自身 '+fmt(part('自身')/duration)+' / 秒　輔助 '+fmt(part('輔助')/duration)+' / 秒</p>':'')+'<div class="entry raidRow raidHead"><span>技能</span><span>次數</span><span>累計傷害</span><span>佔比</span></div>'+rows.map(row).join('')+'</section><p>依首頁合計屬性與攜帶技能估算。次數為施放或被動觸發次數。'+(rows.some(m=>m.mode==='圖 5 參照')?'含圖 5 碎夢參照資料，按面板與木樁屬性等比例調整。':'')+(r.total?'':'請檢查技能次數、倍率與命中。')+'</p>'
 }
 function duelForm(){
